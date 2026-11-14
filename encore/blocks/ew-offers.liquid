@@ -1,0 +1,37 @@
+{%- comment -%}
+  Offer panel: mix-and-match tiers, prepaid extra, free shipping. Display only: the discounts
+  themselves must be set up in Shopify / the checkout app. Never touches the cart.
+{%- endcomment -%}
+<div class="ew-offers" {{ block.shopify_attributes }}>
+  <div class="ew-offers__tiers">
+    <p class="ew-offers__tier"><b>{{ block.settings.t1_title }}</b><span>{{ block.settings.t1_sub }}</span></p>
+    <p class="ew-offers__tier"><b>{{ block.settings.t2_title }}</b><span>{{ block.settings.t2_sub }}</span></p>
+  </div>
+  {%- if block.settings.extra != blank -%}<p class="ew-offers__extra">{{ block.settings.extra }}</p>{%- endif -%}
+</div>
+
+{% stylesheet %}
+  .ew-offers { width: 100%; color: inherit; }
+  .ew-offers p { margin: 0; }
+  .ew-offers__tiers { display: grid; grid-template-columns: 1fr 1fr; background: color-mix(in srgb, currentColor 5%, transparent); }
+  .ew-offers__tier { display: grid; gap: 2px; justify-items: center; padding: 14px 8px; text-align: center; }
+  .ew-offers__tier + .ew-offers__tier { border-left: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
+  .ew-offers__tier b { font-size: 15px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+  .ew-offers__tier span { font-size: 12px; opacity: .65; }
+  .ew-offers__extra { margin-top: 8px !important; font-size: 12px; opacity: .7; text-align: center; }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Offers",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "t1_title", "label": "Tier 1 title", "default": "Buy 2, get 10% off" },
+    { "type": "text", "id": "t1_sub", "label": "Tier 1 line", "default": "mix & match any 2" },
+    { "type": "text", "id": "t2_title", "label": "Tier 2 title", "default": "Buy 3, get 15% off" },
+    { "type": "text", "id": "t2_sub", "label": "Tier 2 line", "default": "mix & match any 3" },
+    { "type": "text", "id": "extra", "label": "Line under the tiers", "default": "Extra 5% off on prepaid orders · Free shipping on all orders" }
+  ],
+  "presets": [{ "name": "Offers" }]
+}
+{% endschema %}

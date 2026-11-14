@@ -1,0 +1,146 @@
+{%- comment -%}
+  Estimated delivery date by pincode. Same rules as Project Shades: dispatch at 10:00 IST on working days,
+  no Sunday/holiday dispatch or delivery, transit by pincode zone, always shown as a date range.
+  Runs only on this block; never touches the cart or checkout.
+{%- endcomment -%}
+<div class="ew-ship" {{ block.shopify_attributes }} data-ew-ship data-holidays="{{ block.settings.holidays | newline_to_br | strip_newlines | replace: '<br />', ',' | escape }}">
+  <p class="ew-ship__label">{{ block.settings.heading }}</p>
+  <form class="ew-ship__pin" data-ew-pin novalidate>
+    <label class="visually-hidden" for="EwPin-{{ block.id }}">Pincode</label>
+    <input id="EwPin-{{ block.id }}" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Enter pincode" autocomplete="postal-code">
+    <button type="submit">Check</button>
+  </form>
+  <p class="ew-ship__eta">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
+    <span data-ew-eta>Enter your pincode to check estimated delivery</span>
+  </p>
+</div>
+
+{% stylesheet %}
+  .ew-ship { width: 100%; color: inherit; }
+  .ew-ship p { margin: 0; }
+  .ew-ship__label { font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; opacity: .65; margin-bottom: 10px !important; }
+  .ew-ship__pin { display: flex; margin: 0 0 10px; }
+  .ew-ship__pin input { flex: 1; min-width: 0; height: 44px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-right: 0; background: transparent; color: inherit; padding: 0 12px; font-size: 16px; border-radius: 0; -webkit-appearance: none; }
+  .ew-ship__pin input:focus { outline: none; border-color: currentColor; }
+  .ew-ship__pin button { height: 44px; padding: 0 18px; border: 1px solid var(--color-foreground, #000); background: var(--color-foreground, #000); color: var(--color-background, #fff); cursor: pointer; border-radius: 0; font-weight: 600; font-size: 13.5px; letter-spacing: .02em; }
+  .ew-ship__eta { display: flex; gap: 10px; align-items: center; font-size: 13px; line-height: 1.4; }
+  .ew-ship__eta svg { width: 20px; height: 20px; flex: none; }
+  .ew-ship__eta b { font-weight: 600; }
+{% endstylesheet %}
+
+{% javascript %}
+(() => {
+  const boxes = Array.from(document.querySelectorAll('[data-ew-ship]'));
+  if (!boxes.length) return;
+
+  // Transit table (working days after dispatch, by pincode prefix), shared with Project Shades.
+  const FALLBACK = {
+    zones: [
+      { prefixes: ['400', '401'], min: 1, max: 2 },
+      { prefixes: ['411', '412'], min: 1, max: 2 },
+      { prefixes: ['422', '423'], min: 2, max: 3 },
+      { prefixes: ['110', '121', '122', '201'], min: 2, max: 4 },
+      { prefixes: ['560', '561', '562'], min: 2, max: 4 },
+      { prefixes: ['500', '501', '502'], min: 2, max: 3 },
+      { prefixes: ['600', '601', '602', '603'], min: 3, max: 4 },
+      { prefixes: ['67', '68', '69'], min: 3, max: 6 },
+      { prefixes: ['40', '41', '42', '43', '44', '36', '37', '38', '39'], min: 2, max: 3 },
+      { prefixes: ['18', '19', '744', '78', '79'], min: 5, max: 8 },
+      { prefixes: ['70', '71', '72', '73', '74', '75', '76', '77', '80', '81', '82', '83', '84', '85'], min: 3, max: 5 },
+      { prefixes: ['1', '2', '3', '4', '5', '6'], min: 3, max: 5 }
+    ],
+    fallback: { min: 2, max: 4 }
+  };
+  let table = FALLBACK;
+  const src = document.querySelector('[data-ew-delivery]');
+  if (src) {
+    try { const t = JSON.parse(src.textContent); if (t && t.zones) table = t; } catch (_) {}
+  }
+  const holidays = new Set((boxes[0].dataset.holidays || '').split(',').map((d) => d.trim()).filter(Boolean));
+  const CUTOFF = 10; // 10:00 IST
+
+  // India time regardless of the device timezone: shift to UTC+5:30 and use UTC getters.
+  const istNow = () => new Date(Date.now() + 330 * 60000);
+  const key = (d) => d.toISOString().slice(0, 10);
+  const plusDays = (d, n) => new Date(d.getTime() + n * 86400000);
+  const isWorkingDay = (d) => d.getUTCDay() !== 0 && !holidays.has(key(d));
+  const atCutoff = (d) => new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), CUTOFF));
+  const nextDispatch = (now) => {
+    let day = atCutoff(now);
+    if (!(isWorkingDay(day) && now < day)) {
+      day = plusDays(day, 1);
+      while (!isWorkingDay(day)) day = plusDays(day, 1);
+    }
+    return day;
+  };
+  const addTransit = (from, n) => {
+    let d = from;
+    for (let left = n; left > 0;) { d = plusDays(d, 1); if (isWorkingDay(d)) left -= 1; }
+    return d;
+  };
+  const zoneFor = (pin) => {
+    let best = null;
+    for (const z of table.zones) for (const p of z.prefixes) if (pin.startsWith(p) && (!best || p.length > best.len)) best = { z, len: p.length };
+    return best ? best.z : null;
+  };
+  const day = (d) => d.toLocaleDateString('en-IN', { timeZone: 'UTC', weekday: 'short', day: 'numeric' }).replace(',', '');
+  const full = (d) => d.toLocaleDateString('en-IN', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+
+  const estimate = (pin) => {
+    const ship = nextDispatch(istNow());
+    const range = zoneFor(pin) || table.fallback || FALLBACK.fallback;
+    const from = addTransit(ship, range.min);
+    const to = addTransit(ship, range.max);
+    if (key(from) === key(to)) return full(from);
+    return `${from.getUTCMonth() === to.getUTCMonth() ? day(from) : full(from)} – ${full(to)}`;
+  };
+
+  const show = (box, pin) => {
+    const out = box.querySelector('[data-ew-eta]');
+    if (!out) return;
+    out.textContent = '';
+    if (!pin) { out.textContent = 'Enter your pincode to check estimated delivery'; return; }
+    out.append(`Estimated delivery to ${pin}: `);
+    const b = document.createElement('b');
+    b.textContent = estimate(pin);
+    out.append(b);
+  };
+
+  let saved = '';
+  try { saved = localStorage.getItem('ew:pin') || ''; } catch (_) {}
+  if (!/^[1-9]\d{5}$/.test(saved)) saved = '';
+
+  boxes.forEach((box) => {
+    const form = box.querySelector('[data-ew-pin]');
+    const input = form && form.querySelector('input');
+    if (input && saved) input.value = saved;
+    show(box, saved);
+    if (!form) return;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pin = input.value.trim();
+      if (!/^[1-9]\d{5}$/.test(pin)) {
+        input.setCustomValidity('Enter a valid 6-digit pincode');
+        input.reportValidity();
+        input.setCustomValidity('');
+        return;
+      }
+      try { localStorage.setItem('ew:pin', pin); } catch (_) {}
+      show(box, pin);
+    });
+  });
+})();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Delivery date",
+  "tag": null,
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Delivery" },
+    { "type": "textarea", "id": "holidays", "label": "Holidays (no dispatch)", "info": "One date per line, YYYY-MM-DD" }
+  ],
+  "presets": [{ "name": "Delivery date" }]
+}
+{% endschema %}
