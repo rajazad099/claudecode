@@ -23,7 +23,8 @@ import sys
 W = sys.argv[1] if len(sys.argv) > 1 else '.'
 P = lambda f: os.path.join(W, f)
 
-MIN_STOCK = 20          # never recommend thinner stock than this
+MIN_STOCK = 20          # never recommend a model with thinner total stock than this
+MIN_COLOUR_STOCK = 10   # and never show a colourway with fewer units than this
 MIN_COVER_DAYS = 30     # or anything that will sell out inside a month without help
 N_RELATED, N_COMPLEMENT = 8, 4
 SHAPES = {'rect', 'oval', 'round', 'over', 'wrap', 'rimless', 'techno', 'vintage', 'geo', 'cat',
@@ -51,10 +52,17 @@ vel = collections.Counter()
 for line in open(P('vel30.txt')):
     pid, n = line.split()
     vel[pid] = max(vel[pid], int(n))
+# Stock is judged per model (all colourways pooled): only one colourway per model is shown and the
+# swatches lead to the rest. The colourway shown still needs MIN_COLOUR_STOCK of its own.
+model_inv, model_vel = collections.Counter(), collections.Counter()
 for p in cat.values():
-    daily = vel[p['id']] / 30
-    p['cover'] = p['inv'] / daily if daily else 999
-    p['eligible'] = p['inv'] >= MIN_STOCK and p['cover'] >= MIN_COVER_DAYS
+    model_inv[p['model']] += max(p['inv'], 0)
+    model_vel[p['model']] += vel[p['id']]
+for p in cat.values():
+    daily = model_vel[p['model']] / 30
+    p['cover'] = model_inv[p['model']] / daily if daily else 999
+    p['eligible'] = (p['inv'] >= MIN_COLOUR_STOCK and model_inv[p['model']] >= MIN_STOCK
+                     and p['cover'] >= MIN_COVER_DAYS)
 
 # Co-purchase at model level (colourways pooled), so thin per-colour data still counts.
 # History lives in pairs_state.json (anonymised model-pair counts, no customer data). Any new

@@ -8,8 +8,8 @@
 | `related_products` + `related_products_display = only manual` | "You May Also Like" on the product page | Similar style (shape, frame type, face size), a **different model**: colourways are already covered by the swatches. One colourway per model, at least 60% of the viewed product's price. |
 | `complementary_products` | "Pair it with" (section currently switched off in the theme) and any app that reads complements | Models people actually bought together first, then closest style. Same price or cheaper (40–100%), Vault travel case last. |
 
-Every recommended product must have **at least 20 units in stock and at least 30 days of cover**
-at the last 30 days' sales rate. Fast sellers about to run out are never pushed. Hecate is
+Every recommended model must have **at least 20 units in stock across its colourways and at least 30 days of cover**
+at the last 30 days' sales rate, and the colourway shown needs at least 10 units of its own. Fast sellers about to run out are never pushed. Hecate is
 down-weighted outside slim-metal styles (high returns).
 
 ## Files
