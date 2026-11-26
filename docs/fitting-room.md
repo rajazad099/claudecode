@@ -137,9 +137,23 @@ These nineteen collections are wired in already:
 | Candidate pool only | Sale |
 
 Shape, size and vibe are the three the customer is actually asked about, and
-they are the three the shelf is built from. Gender is a strong lean rather than
-a filter — plenty of frames sit in both collections and a few sit in neither,
-and none of those should become unreachable.
+they are the three the shelf is built from.
+
+**Gender is read as the shop means it.** Of the 285 active frames, 121 sit in
+both Men's and Women's, six sit in neither, and about 105 sit in exactly one.
+The first two groups are not a statement, so for them gender is a lean: a frame
+in the range asked for scores +6, a frame in neither scores nothing and still
+ranks. The third group *is* a statement — somebody filed that frame under one
+gender and not the other — so a frame filed under the other gender alone is
+excluded outright. That is the file's only hard gender filter, and it is what
+stops a cat-eye filed in Women's from reaching a men's shelf. Picking
+"doesn't matter" excludes nothing.
+
+The filter costs nothing in coverage: all 1,080 fittings still return a full ten
+frames. But it does mean the collections are now load-bearing. Forty-one active
+frames are filed under one gender while their own copy says "Unisex" — three of
+them have "unisex" in the title. If any of those belong to both audiences, add
+them to the other collection; the quiz will pick it up on the next render.
 
 Each is a setting, so if a collection is renamed or replaced, re-point it in the
 theme editor rather than in code.

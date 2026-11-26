@@ -173,15 +173,21 @@
 
   var QUESTIONS = [
     {
-      /* Straight to the shop's own men/women collections. A strong preference
-         rather than a filter: plenty of frames sit in both, and some sit in
-         neither, and none of those should become unreachable. */
+      /* Straight to the shop's own men/women collections, and read as the shop
+         means them. 121 frames sit in both and six sit in neither: for those
+         this is a preference and nothing is unreachable. But 105 frames sit in
+         exactly one, and that is a decision somebody made at merchandising
+         time, not missing data. Scoring it softly let Helen — a cat-eye filed
+         in women's and nowhere else — come fourth on a men's fitting, because
+         three of the other four answers matched and a nine-point preference
+         cannot outweigh a stated face match. So a frame the shop filed under
+         the other gender alone is gated out in rank(); see genderExcluded. */
       id: 'gender',
       q: 'Who are we fitting?',
-      hint: 'Everything stays available whichever you pick — this decides what leads.',
+      hint: 'Pick “doesn’t matter” and the whole range is in play.',
       options: [
-        { v: 'women', l: 'Women’s',            s: 'The women’s range leads',        score: { women: 9, men: -3 } },
-        { v: 'men',   l: 'Men’s',              s: 'The men’s range leads',          score: { men: 9, women: -3 } },
+        { v: 'women', l: 'Women’s',            s: 'The women’s range',              score: { women: 6 } },
+        { v: 'men',   l: 'Men’s',              s: 'The men’s range',                score: { men: 6 } },
         { v: 'any',   l: 'Doesn’t matter',     s: 'Unisex — fit and taste decide it', score: {} }
       ],
       apply: function (a, v) { a.gender = v; }
@@ -606,6 +612,26 @@
 
   /* -------------------------------------------------------------- scoring */
 
+  /* WHOSE FRAME IS IT.
+
+     The shop files most frames in both men's and women's, a few in neither,
+     and about a hundred in exactly one. Only that last case is a statement,
+     and when it is made it is made deliberately: a cat-eye in women's and
+     nowhere else is not waiting to be read as unisex. So:
+
+       in both, or in neither   -> no statement, always eligible
+       in the other one only    -> excluded
+       'doesn't matter'         -> nothing is excluded
+
+     This is the one hard gender filter in the file. The +6 preference in the
+     gender question still does the ranking work among eligible frames, so a
+     frame in both ranks under one filed for the gender asked for. */
+  function genderExcluded(traits, gender) {
+    if (gender !== 'men' && gender !== 'women') return false;
+    var other = gender === 'men' ? 'women' : 'men';
+    return traits[other] === true && traits[gender] !== true;
+  }
+
   function rank(products, answers, opts) {
     var face = answers.face || 'oval';
     var fitTable = FIT[face] || FIT.oval;
@@ -641,6 +667,7 @@
       if (opts.hideOOS && !p.a) continue;
       var traits = read(p);
       if (required && !traits[required]) continue;
+      if (genderExcluded(traits, answers.gender)) continue;
       /* A frame that is in none of the three face-size collections has no
          stated width, and the shop's instruction is not to recommend it. The
          soft penalties below still decide between a large frame and a small
