@@ -317,31 +317,6 @@
         </article>
 
         {%- comment -%}
-          ------------------------------------------------------- the swipe deck
-
-          Five cards, each a loose collage of four frames from one aesthetic,
-          none of them labelled. Nobody is asked to name their taste — they are
-          asked to react to a picture, which everyone can do accurately and
-          almost nobody can do in words.
-        {%- endcomment -%}
-        <article class="psq__screen psq__screen--deck" data-screen="deck" hidden>
-          <h2 class="psq__q" data-psq-deck-q tabindex="-1">{{ s.deck_heading | default: 'Go ahead, <em>swipe</em>.' }}</h2>
-          <p class="psq__sub">{{ s.deck_body | default: 'Right if you’d wear it, left if you wouldn’t. No wrong answers.' }}</p>
-          <div class="psq__thread" aria-hidden="true"><i data-psq-deck-thread></i></div>
-
-          <div class="psq__deck" data-psq-deck></div>
-
-          <div class="psq__deck-nav">
-            <button type="button" class="psq__round psq__round--no" data-psq-swipe="no" aria-label="{{ 'Not for me' | escape }}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
-            </button>
-            <button type="button" class="psq__round psq__round--yes" data-psq-swipe="yes" aria-label="{{ 'I’d wear it' | escape }}">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.6-7-9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 7 3.4c0 5-7 9.6-7 9.6Z" stroke-linejoin="round"/></svg>
-            </button>
-          </div>
-        </article>
-
-        {%- comment -%}
           ----------------------------------------------------------- the reveal
 
           The reel spins past, slows, and stops with the match in the middle.
@@ -497,18 +472,6 @@
       "id": "resume_label",
       "label": "Resume link",
       "default": "Show my last result"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "deck_heading",
-      "label": "Swipe heading",
-      "default": "Go ahead, <em>swipe</em>."
-    },
-    {
-      "type": "text",
-      "id": "deck_body",
-      "label": "Swipe sub-line",
-      "default": "Right if you\u2019d wear it, left if you wouldn\u2019t. No wrong answers."
     },
     {
       "type": "inline_richtext",

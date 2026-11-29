@@ -3,8 +3,8 @@
 `PS-004 // PROJECT SHADES // "PAPER"`
 
 Six questions, about a minute, and the customer walks out with frames chosen
-for their face rather than for the algorithm's convenience. One of those six
-is not a question at all — it is five cards you swipe through.
+for their face rather than for the algorithm's convenience. Five taps, one of
+them made by looking at frames rather than reading a label.
 
 <img src="../preview/quiz-question.jpg" width="520" alt="Question screen"> <img src="../preview/quiz-mobile.jpg" width="240" alt="Mobile">
 
@@ -58,38 +58,78 @@ white for a related reason: a clear or silver frame photographed on white
 vanished into a white card, and multiply renders each shot's own white plate as
 exactly that tint, so nothing shows a seam.
 
-## The deck
+## The aesthetic, shown rather than named
 
-The aesthetic used to be a list of five labelled options — Maximalist, High
-Finance, The Archive — each with a drawn mark beside it.
+This question has been through three versions, and the third is the one that
+sticks.
 
-Naming your own taste is a hard question. Most people cannot do it, the ones who
-can are often wrong about it, and anybody who does not recognise the word picks
-whichever label sounds least embarrassing. The answer that came back was a
-label, and labels are not what people buy.
+**It started as five labelled options** — Maximalist, High Finance, The Archive
+— each with a small drawn mark beside it. That tested badly for an obvious
+reason: naming your own taste is a hard question. Most people cannot do it, the
+ones who can are often wrong about it, and anybody who does not recognise the
+word picks whichever label sounds least embarrassing.
 
-**Nothing is named any more.** Five cards come up, each a loose collage of four
-frames that are genuinely in stock from one aesthetic, and the only thing asked
-is whether you would wear it. That is a half-second judgement everybody can make
-accurately about a picture of sunglasses.
+**It then became a deck of five unlabelled cards you swiped through.** That
+fixed the hard part — you were reacting to a picture, which everyone can do
+accurately in half a second — but it put a second kind of interaction into a
+quiz that is otherwise five taps, and a swipe is a thing people have to be
+taught on a page they have never seen before.
 
-Five of them also produce a *weighted* profile instead of one pick:
+**It is a question again, with the picture kept.** Each of the five options
+carries a small collage of three frames that are genuinely in stock from that
+aesthetic, built at runtime from the live product index, so an option can never
+show a frame the shop cannot sell. You choose by looking; the label is there for
+anyone who wants it. One tap, same as every other question.
 
-| Verdict | What it does |
-| --- | --- |
-| The card you liked most | Names the shelf, scored exactly as the old question scored it |
-| Every other yes | Adds a third of that shelf's lead-trait weight |
-| Every no | Takes a sixth away |
+The grid is two columns at every width with the fifth option spanning the row.
+Five into two leaves one over, and a lone half-width tile at the bottom looks
+like a mistake where a full-width one looks like punctuation.
 
-Deliberately small. It reorders frames *within* a shelf; it never overrules the
-shelf, and a clean sweep of noes cannot push a trait under the fit gate on its
-own. In testing, liking Explorer and High Finance alongside The Archive leaves
-the primary four untouched and pulls Sterling, Thalassa and Kingston up through
-the alternates — which is exactly the amount of influence it should have.
+If the shop is ever too sold out to fill a collage, that option quietly falls
+back to being a label — which is what it used to be, so nothing breaks.
 
-Drag it, tap the two buttons, or use the arrow keys; the verdict badges read out
-the gesture as it is being made rather than after it lands. A shop too small or
-too sold-out to fill five cards falls back to the labelled question automatically.
+## Mobile
+
+The quiz is built at 420px and grows, not the other way round, because that is
+where this shop's traffic is.
+
+One thing was badly wrong and is worth recording. The option list carried
+`margin-top: auto`, which pinned the choices to the bottom of a 560px column.
+On a desktop that read as deliberate. On a phone it opened **a 209-pixel hole
+between the question and the first thing you could tap**, and that hole was the
+whole of what was wrong with the quiz on mobile. The options now follow the
+question at a fixed 20px and the leftover space falls to the bottom of the
+screen, where it belongs.
+
+Alongside it: 16px gutters instead of 18, a 30px chrome row instead of 34, the
+intro sized to `100svh` so the one screen with nothing under it fills the phone,
+and a second breakpoint at 370px for the small Androids still in heavy use here.
+Every screen now fits without scrolling at both 390×844 and 360×740.
+
+### The bug underneath all of it
+
+Worth writing down because it was invisible and total. The stylesheet opened
+with a button reset:
+
+```css
+.psq button { font: inherit; color: inherit; border: 0; background: none; }
+```
+
+That scores (0,1,1) — one class plus one element — and **every component rule
+below it scores (0,1,0)**. So the reset won, everywhere, regardless of source
+order: `background: none` stripped the black off the primary button, `border: 0`
+took the outline off every option pill, and `font: inherit` dragged all of their
+type down to the page's base size. Every button in the design was being
+flattened by its own reset, on every screen, and it read as "the spacing is a
+bit off" rather than as a bug.
+
+It is wrapped in `:where()` now, which carries no specificity at all, so it
+behaves as the default it was always meant to be.
+
+A related one, same commit: the face and size glyphs are bare geometry — an
+`<ellipse>`, a `<rect>`, a `<path>` with no presentation attributes — so without
+an explicit `fill: none; stroke: currentColor` they took the SVG default of
+solid black and rendered as blobs rather than outlines.
 
 ## The reveal
 
@@ -324,10 +364,10 @@ the right shape.
 
 The rule is contrast, not echo: you give a face the geometry it hasn't got.
 
-The five questions, in order: **who we're fitting**, **the deck** (five cards,
-swiped — see above), **how big your face is**, **what mood today**, and **face
-shape** — plus a jawline question that only appears if the face-shape question
-is skipped.
+The five questions, in order: **who we're fitting**, **which aesthetic**
+(chosen from collages of real stock — see above), **how big your face is**,
+**what mood today**, and **face shape** — plus a jawline question that only
+appears if the face-shape question is skipped.
 
 **Face shape is deliberately last.** It is the only question people hesitate
 over — most cannot name their own face shape, which is why it is answered with
@@ -562,8 +602,7 @@ reads as a fitting.
 
 - **Skipping is handled.** "Not sure" on the face question asks about the
   jawline instead, which most people can answer, and infers the shape from it.
-- **The deck is three inputs, not one.** Drag, the two round buttons, or the
-  left and right arrow keys — all three land in the same place.
+- **Arrow keys walk the options** and Enter or Space picks, on every question.
 - **Out of stock** frames are hidden by default and can be shown instead.
   Availability is scored, not assumed; plenty of active products sit at zero.
 - **The result is remembered** in `localStorage` — returning visitors are

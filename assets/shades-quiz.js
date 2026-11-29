@@ -178,29 +178,25 @@
     {
       /* The aesthetic — asked by showing, not by naming.
 
-         This was a list of five labelled options: Maximalist, High Finance,
-         The Archive and so on, each with a drawn mark beside it. It tested
-         badly for an obvious reason. Naming your own taste is a hard question.
-         Most people cannot do it, the ones who can are often wrong about it,
-         and anybody who does not recognise the word picks whichever label
-         sounds least embarrassing. The answer that came back was a label, and
-         labels are not what people buy.
+         This was a list of five labelled options with a small drawn mark
+         beside each, and that tested badly: naming your own taste is a hard
+         question, and anybody who does not recognise "Maximalist" picks
+         whichever label sounds least embarrassing.
 
-         So nothing is named any more. Five cards come up, each a loose collage
-         of four frames that are genuinely in stock from one aesthetic, and the
-         only thing asked is whether you would wear it. That is a half-second
-         judgement everyone can make accurately about a picture of sunglasses,
-         and five of them produce a weighted profile rather than one pick: the
-         winner names the shelf, the other yeses still push their own frames up,
-         and a no pushes them down. One tap became five, and five reactions are
-         worth more than one declaration.
+         It then became a deck of five unlabelled cards you swiped through,
+         which answered that but introduced a second interaction into a quiz
+         that is otherwise five taps. It is a question again.
 
-         The option list survives untouched, because rank() scores the winner
-         from it exactly as before. The deck is a way of filling it in. */
+         What it keeps is the picture. Each option carries a small collage of
+         three frames that are genuinely in stock from that aesthetic, so the
+         choice can be made by looking — a half-second judgement everyone can
+         make accurately — with the label there for anyone who wants it. The
+         collage is built at runtime from the live product index, so an option
+         can never show a frame the shop cannot sell. */
       id: 'persona',
-      type: 'swipe',
-      q: 'Go ahead, <em>swipe</em>.',
-      hint: 'Right if you’d wear it, left if you wouldn’t. No wrong answers.',
+      q: 'Which of these is <em>you</em>?',
+      hint: 'Go on the look, not the label. This decides the shelf the first four come from.',
+      figures: 'collage',
       options: PERSONAS.map(function (p) {
         return { v: p.v, l: p.l, s: p.s, score: p.score, shelf: p.lead };
       }),
@@ -643,28 +639,6 @@
       for (var k in sc) wanted[k] = (wanted[k] || 0) + sc[k];
     });
 
-    /* THE REST OF THE DECK.
-
-       `answers.persona` is the card they liked most, and the loop above has
-       already scored it in full. But they judged five cards, not one, and the
-       other four verdicts are real information: somebody who liked The Archive
-       most and also liked Explorer wants something different from somebody who
-       liked The Archive and rejected everything else.
-
-       So every other yes adds a third of a lead trait's weight and every no
-       takes a sixth of it away. Deliberately small — this nudges the order
-       within a shelf, it does not get to overrule the shelf itself, and a
-       clean sweep of noes must never be able to push a trait below the fit
-       gate on its own. */
-    if (answers.swipes) {
-      for (var sv in answers.swipes) {
-        if (sv === answers.persona) continue;
-        var sp = personaFor(sv);
-        if (!sp) continue;
-        wanted[sp.lead] = (wanted[sp.lead] || 0) + (answers.swipes[sv] > 0 ? 3 : -1.5);
-      }
-    }
-
     /* The shelf the customer asked for by name. It is the one trait allowed
        through the fit gate below, because an explicit request outranks a soft
        optical preference: someone who says "sport" and has a square face wants
@@ -948,7 +922,7 @@
    * Three set pieces carry it:
    *
    *   the strip   a slow reel of real frames idling under the opening line
-   *   the deck    five unlabelled collages you swipe through
+   *   the collage three in-stock frames on each aesthetic option
    *   the reel    the same reel, spun fast and stopped on your match
    *
    * All three are built at runtime from the live product index, so the room
@@ -1100,13 +1074,7 @@
       if (e.key === 'Enter') { e.preventDefault(); self.submitPhone(); }
     });
 
-    /* The two taps under the deck, for anyone who would rather not drag. */
-    var swipes = this.root.querySelectorAll('[data-psq-swipe]');
-    Array.prototype.forEach.call(swipes, function (b) {
-      b.addEventListener('click', function () { self.commitSwipe(b.dataset.psqSwipe === 'yes' ? 1 : -1); });
-    });
-
-    /* Arrow keys walk the options; on the deck they are the swipe. */
+    /* Arrow keys walk the options; Enter and Space pick. Standard radiogroup. */
     this.el.options.addEventListener('keydown', function (e) {
       var items = Array.prototype.slice.call(self.el.options.querySelectorAll('[role="radio"]'));
       var i = items.indexOf(document.activeElement);
@@ -1115,12 +1083,6 @@
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % items.length;
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + items.length) % items.length;
       if (next > -1) { e.preventDefault(); items[next].focus(); }
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (!self.deckLive) return;
-      if (e.key === 'ArrowRight') { e.preventDefault(); self.commitSwipe(1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); self.commitSwipe(-1); }
     });
   };
 
@@ -1276,7 +1238,6 @@
   };
 
   Quiz.prototype.show = function (name) {
-    this.deckLive = (name === 'deck');
     Array.prototype.forEach.call(this.el.screens, function (s) {
       var on = s.dataset.screen === name;
       s.classList.toggle('is-active', on);
@@ -1297,8 +1258,6 @@
     var q = this.order[this.at];
     if (this.asked.indexOf(q.id) === -1) this.asked.push(q.id);
     this.el.back.hidden = this.at === 0;
-
-    if (q.type === 'swipe') return this.renderDeck(q);
 
     this.show('question');
     this.el.question.innerHTML = emph(q.q);
@@ -1328,7 +1287,8 @@
     if (q.skip) this.el.skip.textContent = q.skip;
 
     this.el.options.innerHTML = '';
-    this.el.options.className = 'psq__opts' + (q.figures || q.id === 'face' ? ' is-figured' : '');
+    this.el.options.className = 'psq__opts' +
+      (q.figures === 'collage' ? ' is-collaged' : (q.figures || q.id === 'face' ? ' is-figured' : ''));
     this.el.options.setAttribute('aria-label', String(q.q).replace(/<[^>]+>/g, ''));
 
     q.options.forEach(function (opt, i) {
@@ -1346,6 +1306,23 @@
         fig.innerHTML = '<svg viewBox="' + (q.id === 'face' ? '0 0 48 60' : '0 0 64 60') + '" aria-hidden="true">' +
           ((q.id === 'face' ? FACE_GLYPH : SIZE_GLYPH)[opt.v] || '') + '</svg>';
         b.appendChild(fig);
+      } else if (q.figures === 'collage') {
+        /* Three real frames off that aesthetic's own shelf. If the shop is too
+           sold out to show any, the option still works — it just reads as a
+           label, which is what it used to be. */
+        var shots = self.pool(opt.shelf, 3);
+        if (shots.length) {
+          var col = document.createElement('span');
+          col.className = 'psq__tile';
+          shots.forEach(function (sp, n) {
+            var cell = document.createElement('span');
+            cell.className = 'psq__tile-cell';
+            cell.style.setProperty('--n', n);
+            cell.appendChild(self.shot(sp));
+            col.appendChild(cell);
+          });
+          b.appendChild(col);
+        }
       }
 
       var l = document.createElement('span');
@@ -1365,189 +1342,6 @@
     });
 
     this.el.question.focus();
-  };
-
-  /* --------------------------------------------------------------- the deck */
-
-  /* Five cards. Each is four frames from one aesthetic, arranged loosely by
-     the stylesheet — never a grid, because a grid of four product photos reads
-     as a search result and this has to read as a mood. */
-  Quiz.prototype.renderDeck = function (q) {
-    var self = this;
-    this.show('deck');
-    this.el.deck.innerHTML = '';
-    this.swipes = {};
-    this.deckAt = 0;
-
-    this.deckCards = q.options.map(function (opt) {
-      return { v: opt.v, frames: self.pool(opt.shelf, 4) };
-    }).filter(function (c) { return c.frames.length >= 2; });
-
-    /* If the catalogue cannot fill the deck — a tiny or mostly sold-out shop —
-       fall back to the question this replaced rather than showing two cards. */
-    if (this.deckCards.length < 3) {
-      var plain = Object.assign({}, q);
-      delete plain.type;
-      plain.q = 'Which one is you?';
-      plain.hint = 'Go with your gut. This decides the shelf the first four come from.';
-      this.order[this.at] = plain;
-      return this.render();
-    }
-
-    /* Built back to front so the first card is the last one appended and sits
-       on top without any z-index bookkeeping. */
-    for (var i = this.deckCards.length - 1; i >= 0; i--) {
-      this.el.deck.appendChild(this.buildCard(this.deckCards[i], i));
-    }
-    this.layerDeck();
-    this.deckProgress();
-  };
-
-  Quiz.prototype.buildCard = function (card, i) {
-    var el = document.createElement('div');
-    el.className = 'psq__card';
-    el.dataset.i = i;
-
-    var col = document.createElement('div');
-    col.className = 'psq__collage';
-    card.frames.forEach(function (p, n) {
-      var fig = document.createElement('figure');
-      fig.style.setProperty('--n', n);
-      var img = document.createElement('img');
-      img.src = p.i;
-      img.alt = '';
-      img.loading = n < 4 ? 'eager' : 'lazy';
-      img.decoding = 'async';
-      img.addEventListener('error', function () { fig.style.visibility = 'hidden'; });
-      fig.appendChild(img);
-      col.appendChild(fig);
-    });
-    el.appendChild(col);
-
-    el.insertAdjacentHTML('beforeend',
-      '<span class="psq__verdict-badge psq__verdict-badge--yes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
-      '<path d="M12 20s-7-4.6-7-9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 7 3.4c0 5-7 9.6-7 9.6Z"/></svg></span>' +
-      '<span class="psq__verdict-badge psq__verdict-badge--no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
-      '<path d="M6 6l12 12M18 6L6 18"/></svg></span>');
-
-    this.drag(el);
-    return el;
-  };
-
-  /* Depth in the stack, as a scale and an offset. Only the top card is
-     draggable; the two behind it are there to say how much is left. */
-  Quiz.prototype.layerDeck = function () {
-    var cards = this.el.deck.querySelectorAll('.psq__card');
-    var self = this;
-    Array.prototype.forEach.call(cards, function (el) {
-      var depth = parseInt(el.dataset.i, 10) - self.deckAt;
-      if (depth < 0) return;
-      el.style.setProperty('--dy', (depth * 9) + 'px');
-      el.style.setProperty('--sc', String(1 - depth * 0.04));
-      el.style.zIndex = String(50 - depth);
-      el.classList.toggle('is-top', depth === 0);
-      el.style.pointerEvents = depth === 0 ? 'auto' : 'none';
-      el.setAttribute('aria-hidden', depth === 0 ? 'false' : 'true');
-    });
-  };
-
-  Quiz.prototype.deckProgress = function () {
-    if (!this.el.deckThread) return;
-    var n = this.deckCards.length;
-    this.el.deckThread.style.width = Math.round(100 * this.deckAt / n) + '%';
-  };
-
-  /* Pointer events, so one code path covers mouse, pen and touch. The card
-     follows the finger and tips as it goes; the two badges read out the
-     verdict as it is being formed rather than after it lands. */
-  Quiz.prototype.drag = function (el) {
-    var self = this, startX = 0, startY = 0, dx = 0, dy = 0, live = false, id = null;
-    var yes = el.querySelector('.psq__verdict-badge--yes');
-    var no = el.querySelector('.psq__verdict-badge--no');
-
-    var paint = function () {
-      var tilt = dx / 18;
-      el.style.transform = 'translate3d(' + dx + 'px,' + (dy * 0.25) + 'px,0) rotate(' + tilt + 'deg)';
-      var t = Math.min(Math.abs(dx) / 90, 1);
-      yes.style.opacity = dx > 0 ? t : 0;
-      no.style.opacity = dx < 0 ? t : 0;
-    };
-
-    var release = function () {
-      if (!live) return;
-      live = false;
-      el.classList.remove('is-dragging');
-      try { el.releasePointerCapture(id); } catch (e) {}
-      if (Math.abs(dx) > 86) return self.commitSwipe(dx > 0 ? 1 : -1);
-      el.style.transform = '';
-      yes.style.opacity = 0;
-      no.style.opacity = 0;
-    };
-
-    el.addEventListener('pointerdown', function (e) {
-      if (!el.classList.contains('is-top')) return;
-      live = true; id = e.pointerId;
-      startX = e.clientX; startY = e.clientY; dx = 0; dy = 0;
-      el.classList.add('is-dragging');
-      try { el.setPointerCapture(id); } catch (err) {}
-    });
-
-    el.addEventListener('pointermove', function (e) {
-      if (!live) return;
-      dx = e.clientX - startX;
-      dy = e.clientY - startY;
-      paint();
-    });
-
-    el.addEventListener('pointerup', release);
-    el.addEventListener('pointercancel', release);
-  };
-
-  Quiz.prototype.commitSwipe = function (dir) {
-    var self = this;
-    if (!this.deckCards || this.deckAt >= this.deckCards.length) return;
-    var card = this.deckCards[this.deckAt];
-    this.swipes[card.v] = dir;
-
-    var el = this.el.deck.querySelector('.psq__card[data-i="' + this.deckAt + '"]');
-    if (el) {
-      el.classList.remove('is-dragging');
-      el.classList.add('is-gone');
-      el.style.transform = 'translate3d(' + (dir * 560) + 'px,40px,0) rotate(' + (dir * 24) + 'deg)';
-      var dead = el;
-      setTimeout(function () { dead.remove(); }, 460);
-    }
-
-    this.deckAt++;
-    this.layerDeck();
-    this.deckProgress();
-    this.emit('swipe', { aesthetic: card.v, liked: dir > 0 });
-
-    if (this.deckAt < this.deckCards.length) return;
-    setTimeout(function () { self.settleDeck(); }, self.reduced ? 0 : 340);
-  };
-
-  /* The five verdicts become one shelf. A yes outranks a no, ties go to the
-     deeper, better-reviewed aesthetic rather than to whichever came first,
-     and a clean sweep of noes still has to produce something — somebody who
-     rejects every card has told us about their taste in the negative, and the
-     least-rejected shelf is the honest reading of that. */
-  Quiz.prototype.settleDeck = function () {
-    var q = this.order[this.at];
-    var best = null, bestScore = -Infinity, self = this;
-    this.deckCards.forEach(function (c) {
-      var s = (self.swipes[c.v] || 0) * 100;
-      var frames = c.frames;
-      for (var i = 0; i < frames.length; i++) s += (frames[i].iv || 0) * 0.01 + (frames[i].rc || 0) * 0.1;
-      if (s > bestScore) { bestScore = s; best = c.v; }
-    });
-    this.answers.swipes = this.swipes;
-    this.answers.persona = best;
-    if (q && q.apply) q.apply(this.answers, best);
-    this.emit('answer', { question: 'persona', answer: best });
-    this.at++;
-    this.plan();
-    this.render();
   };
 
   /* ------------------------------------------------------------- answering */
@@ -1575,7 +1369,6 @@
     var q = this.order[this.at];
     if (q) {
       delete this.answers[q.id];
-      if (q.id === 'persona') delete this.answers.swipes;
       if (q.id === 'face') delete this.answers.skippedFace;
       if (q.id === 'jaw') { delete this.answers.face; delete this.answers.faceInferred; }
     }
@@ -1624,9 +1417,18 @@
     var landAt = 11;
     strip.forEach(function (p) { self.el.reel.appendChild(self.shot(p, true)); });
 
-    /* Fixed-width boxes, so where a frame sits is arithmetic rather than a
-       measurement that depends on images having loaded. */
-    var W = 150, GAP = 36, pitch = W + GAP;
+    /* Where a frame sits is arithmetic, not a measurement that waits on images
+       loading — the boxes are a fixed size whether their photo arrives or not.
+       But that size is not the same on a phone as on a desktop, so the pitch is
+       read off the first two boxes rather than hard-coded here. It used to be
+       `W = 150, GAP = 36` in this file and 150px/36px in the stylesheet, which
+       meant a narrower box at a mobile breakpoint silently landed the reel on
+       the wrong frame. offsetLeft ignores transforms, so the scale on each box
+       does not disturb it. */
+    var first = this.el.reel.children[0], second = this.el.reel.children[1];
+    var W = (first && first.offsetWidth) || 150;
+    var pitch = (first && second) ? (second.offsetLeft - first.offsetLeft) : W + 36;
+    if (!pitch) pitch = W + 36;
     var offset = function (n) { return -(n * pitch + W / 2); };
 
     this.el.reel.style.transform = 'translate3d(' + offset(0) + 'px,0,0)';
@@ -1690,11 +1492,7 @@
        their own answers actually agreed with each other. */
     var sure = 0;
     if (a.face && !a.faceInferred) sure++;
-    if (a.swipes) {
-      var yes = 0;
-      for (var k in a.swipes) if (a.swipes[k] > 0) yes++;
-      if (yes >= 1 && yes <= 3) sure++;    /* decisive, not indiscriminate */
-    }
+    if (a.persona) sure++;
     if (a.size) sure++;
     this.el.match.textContent = sure >= 3 ? 'Strong match' : 'Good match';
 
@@ -1741,20 +1539,17 @@
 
     /* Sent, not awaited. A slow or misconfigured endpoint must never stand
        between the customer and the frames they just answered six questions
-       for — and the five they swiped through. */
+       for. */
     try {
       var results = (this.results || rank(this.products, this.answers,
           { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count }))
         .slice(0, this.count).map(function (r) { return r.meta.alias; }).join(', ');
-      var liked = [];
-      for (var k in (this.answers.swipes || {})) if (this.answers.swipes[k] > 0) liked.push(k);
       var body = 'Fitting Room result — ' +
         'phone: ' + number +
         ' | face: ' + (this.answers.face || 'not given') +
         ' | size: ' + (this.answers.size || '-') +
         ' | styling: ' + (this.answers.gender || '-') +
         ' | aesthetic: ' + (this.answers.persona || '-') +
-        ' | also liked: ' + (liked.join('/') || 'none') +
         ' | mood: ' + (this.answers.mood || '-') +
         ' | matched: ' + results;
 

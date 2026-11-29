@@ -72,7 +72,22 @@
    container is created and sticky headers above keep working. */
 .shades-quiz-section, .psq__bleed-guard, .psq { overflow-x: clip; }
 
-.psq button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+/* Wrapped in :where() so it carries NO specificity at all.
+   Written plainly as `.psq button` this reset scored (0,1,1) — one class plus
+   one element — which beat every component rule below it, all of which score
+   (0,1,0). The result was silent and total: `background: none` stripped the
+   black off the primary button, `border: 0` took the outline off every option
+   pill, and `font: inherit` dragged all of their type back down to whatever
+   the page's base size happened to be. Every button in the design was being
+   flattened by its own reset. :where() makes it a true default. */
+:where(.psq) :where(button) {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
 .psq :focus-visible { outline: 2px solid var(--psq-ink); outline-offset: 3px; border-radius: 4px; }
 
 /* ------------------------------------------------------------------ shell */
@@ -93,7 +108,7 @@
   width: 100%;
   max-width: var(--psq-col);
   margin-inline: auto;
-  min-height: 560px;
+  min-height: 520px;
   display: flex;
   flex-direction: column;
 }
@@ -247,12 +262,21 @@
 
 /* Every choice is an outlined pill, stacked, full width of the column.
    Hover and selection fill it with ink rather than moving it. */
+/* THE SLACK GOES BELOW, NOT ABOVE.
+ *
+ * These used to carry `margin-top: auto`, which pinned them to the bottom of
+ * a 560px column. On a desktop that read as deliberate. On a phone it put a
+ * 209-pixel hole between the question and the first thing you could tap, and
+ * that hole was the whole of what was wrong with the quiz on mobile.
+ *
+ * The options now follow the question at a fixed distance and whatever space
+ * is left over falls to the bottom of the screen, where it belongs. */
 .psq__opts {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  margin-top: auto;
-  padding-top: 28px;
+  margin-top: 26px;
+  margin-bottom: auto;
 }
 
 .psq__opt {
@@ -308,149 +332,115 @@
   margin-bottom: 9px;
 }
 
-.psq__fig svg { width: auto; height: 100%; display: block; margin-inline: auto; }
-.psq__fig svg [stroke] { stroke: currentColor; }
-.psq__fig svg [fill]:not([fill="none"]) { fill: currentColor; }
+/* The face and size glyphs are bare geometry — an <ellipse>, a <rect>, a
+   <path> — with no presentation attributes of their own, so without this they
+   take the SVG default of solid black fill and render as blobs. They are
+   outlines. */
+.psq__fig svg {
+  width: auto;
+  height: 100%;
+  display: block;
+  margin-inline: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
 
 @media (max-width: 420px) {
   .psq__opts.is-figured { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* -------------------------------------------------------------- the deck */
+/* ------------------------------------------------------------- the tiles */
 
-/* THE SWIPE. The one screen that is not a question at all.
+/* THE AESTHETIC, SHOWN RATHER THAN NAMED.
  *
- * Five cards, each a loose collage of four frames that are actually in
- * stock from one aesthetic, and not one of them labelled. You are not
- * being asked to name your taste — most people cannot, and the ones who
- * can are usually wrong. You are being asked to react to a picture, five
- * times, which is a thing everybody can do accurately in half a second.
+ * This was five labelled options with a drawn mark beside each, then a deck of
+ * unlabelled cards you swiped, and now it is a question again with the picture
+ * kept. Each option carries three frames that are genuinely in stock from that
+ * aesthetic, so the choice can be made by looking; the label is there for
+ * anyone who wants it.
+ *
+ * Two columns at every width, with the fifth option spanning the row — five
+ * into two leaves one over, and a lone half-width tile at the bottom looks
+ * like a mistake where a full-width one looks like punctuation.
  */
 
-.psq__deck {
-  position: relative;
-  flex: 1;
-  min-height: 390px;
-  margin-top: 22px;
-  perspective: 1200px;
+.psq__opts.is-collaged {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
 }
 
-.psq__card {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 100%;
-  max-width: 320px;
-  height: 390px;
-  border-radius: var(--psq-r-card);
-  /* Not #fff. A clear or pale frame photographed on white vanished into a
-     white card. This is two percent of warm grey — enough for a silver frame
-     to read against, and multiply turns every shot's own white plate into
-     exactly this colour, so no photograph shows an edge. */
-  background: #faf8f5;
-  box-shadow: var(--psq-lift-high);
-  cursor: grab;
-  touch-action: pan-y;
-  transform-origin: 50% 110%;
-  will-change: transform;
+.psq__opts.is-collaged .psq__opt {
+  min-height: 0;
+  padding: 0 0 13px;
+  border-radius: 18px;
   overflow: hidden;
-  /* Set inline by JS per depth in the stack. */
-  transform: translate3d(0, var(--dy, 0px), 0) scale(var(--sc, 1));
-  transition: transform 0.4s var(--psq-ease), opacity 0.3s;
 }
 
-.psq__card.is-top { cursor: grab; }
-.psq__card.is-dragging { transition: none; cursor: grabbing; }
-.psq__card.is-gone { transition: transform 0.42s cubic-bezier(0.3, 0, 0.6, 1), opacity 0.42s; opacity: 0; }
+.psq__opts.is-collaged .psq__opt:last-child { grid-column: 1 / -1; }
+.psq__opts.is-collaged .psq__opt-s { display: none; }
+.psq__opts.is-collaged .psq__opt-l { font-size: 13.5px; }
 
-/* The collage. Four cut-outs placed by hand at four spots, each rotated a
-   degree or two — a deliberate anti-grid, because a grid of four product
-   photos reads as a search result and this has to read as a mood. */
-.psq__collage { position: absolute; inset: 0; }
+/* The three frames. Stacked in a short band across the top of the tile, each
+   tilted a degree or two and overlapping its neighbour, so it reads as a pile
+   of frames rather than three thumbnails in a row. */
+.psq__tile {
+  position: relative;
+  display: block;
+  height: 86px;
+  margin-bottom: 10px;
+  /* Not #fff: a clear or silver frame photographed on white vanished into a
+     white tile. Multiply renders each shot's own white plate as exactly this
+     tint, so no photograph shows a seam. */
+  background: #faf8f5;
+}
 
-/* The figure must stay untransformed. A transform on it would make it a
-   stacking context, which isolates the image's mix-blend-mode from the card
-   behind it — and then every shot's white plate paints as a visible white
-   rectangle on the tinted card instead of multiplying into it. So the tilt
-   and the entrance both live on the image. */
-.psq__collage figure {
+.psq__opt:last-child .psq__tile { height: 76px; }
+
+.psq__tile-cell {
   position: absolute;
-  margin: 0;
+  top: 50%;
+  width: 46%;
+  height: 48%;
+  margin-top: -12%;
+  animation: psq-pop 0.45s var(--psq-ease) both;
+  animation-delay: calc(var(--i, 0) * 45ms + var(--n, 0) * 55ms + 150ms);
 }
 
-/* `cover`, not `contain`, and deliberately. The shots are square with the
-   frame as a thin band across the middle, so `contain` sized everything to
-   the square's white padding: the frames came out at a third of the box and
-   the card had a hole in the middle. A 1.9:1 box with `cover` crops the dead
-   bands off the top and bottom and fills the width with the frame itself. */
-.psq__collage img {
+.psq__tile-cell:nth-child(1) { left: 2%;  --rot: -5deg; margin-top: -22%; }
+.psq__tile-cell:nth-child(2) { left: 28%; --rot: 3deg;  margin-top: -2%; }
+.psq__tile-cell:nth-child(3) { left: 54%; --rot: -2deg; margin-top: -20%; }
+
+.psq__opt:last-child .psq__tile-cell { width: 26%; height: 54%; }
+.psq__opt:last-child .psq__tile-cell:nth-child(1) { left: 12%; }
+.psq__opt:last-child .psq__tile-cell:nth-child(2) { left: 37%; }
+.psq__opt:last-child .psq__tile-cell:nth-child(3) { left: 62%; }
+
+/* `cover`, not `contain`. Every shot is a square photo with the frame as a
+   thin band across the middle, so `contain` sizes to the square's white
+   padding and the frame comes out a third of its box. A wide box with `cover`
+   crops the dead bands away and fills the width with the frame.
+   The tilt lives here and not on the cell: a transform on the parent would
+   make it a stacking context and isolate the multiply from the tile behind. */
+.psq__tile-cell img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   mix-blend-mode: multiply;
   transform: rotate(var(--rot, 0deg));
-  animation: psq-pop 0.5s var(--psq-ease) both;
-  animation-delay: calc(var(--n, 0) * 60ms);
 }
+
+.psq__opt.is-on .psq__tile { background: rgba(var(--color-background-rgb, 255, 255, 255), 0.92); }
 
 @keyframes psq-pop {
-  from { opacity: 0; transform: scale(0.9) rotate(var(--rot, 0deg)); }
-  to   { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: none; }
 }
-
-.psq__collage figure:nth-child(1) { --rot: -4deg; top: 7%;    left: 3%;  width: 60%; height: 26%; }
-.psq__collage figure:nth-child(2) { --rot: 5deg;  top: 3%;    right: 2%; width: 40%; height: 18%; }
-.psq__collage figure:nth-child(3) { --rot: 2deg;  top: 40%;   left: 7%;  width: 54%; height: 24%; }
-.psq__collage figure:nth-child(4) { --rot: -6deg; bottom: 6%; right: 3%; width: 56%; height: 25%; }
-
-/* The two verdict badges that bloom under your thumb as you drag. Opacity
-   is driven inline from the drag distance, so they are a readout of the
-   gesture rather than a thing that appears when it ends. */
-.psq__verdict-badge {
-  position: absolute;
-  top: 50%;
-  width: 62px;
-  height: 62px;
-  margin-top: -31px;
-  border-radius: var(--psq-r-pill);
-  display: grid;
-  place-items: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.12s linear;
-}
-
-.psq__verdict-badge svg { width: 26px; height: 26px; }
-.psq__verdict-badge--yes { right: -14px; background: var(--psq-go-soft); color: var(--psq-go); }
-.psq__verdict-badge--no  { left: -14px;  background: var(--psq-no-soft); color: var(--psq-no); }
-
-/* The two taps, for anyone not dragging — and for keyboards, which get the
-   same job done with the arrow keys. */
-.psq__deck-nav {
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  padding-top: 20px;
-}
-
-.psq__round {
-  width: 54px;
-  height: 54px;
-  border-radius: var(--psq-r-pill);
-  background: var(--psq-bg);
-  border: 1px solid var(--psq-line);
-  box-shadow: var(--psq-lift);
-  display: grid;
-  place-items: center;
-  transition: transform 0.16s, border-color 0.2s, background 0.2s;
-}
-
-.psq__round svg { width: 22px; height: 22px; stroke-width: 2; fill: none; stroke: currentColor; }
-.psq__round:hover { transform: translateY(-2px); }
-.psq__round:active { transform: scale(0.92); }
-.psq__round--yes:hover { background: var(--psq-go-soft); border-color: var(--psq-go); color: var(--psq-go); }
-.psq__round--no:hover  { background: var(--psq-no-soft); border-color: var(--psq-no); color: var(--psq-no); }
 
 /* ------------------------------------------------------------------- CTA */
 
@@ -598,8 +588,9 @@
   will-change: transform;
 }
 
-/* 150px wide with a 36px gap — the pitch the reel's arithmetic assumes.
-   Changing either number here means changing it in shades-quiz.js too. */
+/* The reel's landing arithmetic reads this width and the track's gap off the
+   first two boxes at run time, so these numbers can change freely — including
+   at a breakpoint — without touching the JavaScript. */
 .psq__reel-track .psq__box {
   width: 150px;
   height: 84px;
@@ -856,12 +847,46 @@
 /* ----------------------------------------------------------------- mobile */
 
 @media (max-width: 560px) {
-  .psq__inner { padding: 20px 18px 48px; }
-  .psq__stack { min-height: 520px; }
-  .psq__deck { min-height: 350px; }
-  .psq__card { height: 350px; max-width: 290px; }
-  .psq__grid { grid-template-columns: repeat(2, 1fr); gap: 24px 14px; }
-  .psq__reel { height: 128px; }
+  /* 16px gutters, and the top padding comes off entirely: the chrome row
+     already provides the breathing space the padding was duplicating. */
+  .psq__inner { padding: 10px 16px 40px; }
+  .psq__stack { min-height: 0; }
+
+  .psq__chrome { height: 30px; margin-bottom: 8px; }
+  .psq__chip { width: 30px; height: 30px; }
+
+  .psq__opts { margin-top: 20px; }
+  .psq__opt { min-height: 50px; padding: 12px 18px; }
+  .psq__opts.is-figured { gap: 8px; }
+  .psq__opts.is-figured .psq__opt { padding: 13px 6px 11px; }
+  .psq__fig { height: 50px; margin-bottom: 7px; }
+
+  .psq__opts.is-collaged { gap: 8px; }
+  .psq__tile { height: 74px; margin-bottom: 8px; }
+  .psq__opt:last-child .psq__tile { height: 66px; }
+
+  /* The intro is the one screen that should fill the phone, because there is
+     nothing under it to scroll to. */
+  .psq__screen--intro { min-height: calc(100svh - 96px); justify-content: center; }
+  .psq__strip { height: 104px; margin: 20px 0 4px; }
+  .psq__intro-body { margin-top: 11px; }
+
+  .psq__grid { grid-template-columns: repeat(2, 1fr); gap: 22px 12px; }
+  .psq__reel { height: 112px; margin: 22px 0 20px; }
+  .psq__reel-track { gap: 26px; }
+  .psq__reel-track .psq__box { width: 124px; height: 70px; }
+  .psq__cta { min-height: 50px; margin-top: 16px; }
+  .psq__divider { margin: 32px 0 16px; }
+}
+
+/* Very small phones still in heavy use in India. Nothing moves except the
+   numbers that would otherwise force a second line. */
+@media (max-width: 370px) {
+  .psq__inner { padding: 8px 13px 36px; }
+  .psq__opt { padding: 11px 14px; }
+  .psq__opt-l { font-size: 14px; }
+  .psq__opts.is-collaged .psq__opt-l { font-size: 12.5px; }
+  .psq__tile { height: 66px; }
 }
 
 /* ------------------------------------------------------- reduced motion */
