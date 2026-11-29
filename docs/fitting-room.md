@@ -75,11 +75,22 @@ accurately in half a second — but it put a second kind of interaction into a
 quiz that is otherwise five taps, and a swipe is a thing people have to be
 taught on a page they have never seen before.
 
-**It is a question again, with the picture kept.** Each of the five options
-carries a small collage of three frames that are genuinely in stock from that
-aesthetic, built at runtime from the live product index, so an option can never
-show a frame the shop cannot sell. You choose by looking; the label is there for
-anyone who wants it. One tap, same as every other question.
+**It is a question again, with the picture kept.** One tap, same as every other
+question, but what you tap is an image.
+
+Each option shows a **vibe board** — a single editorial image for that
+aesthetic. A mood answers "which of these is you" better than three product
+cut-outs do, because the cut-outs say what is in the collection rather than
+what it feels like to wear one.
+
+Any aesthetic without a board falls back to a **collage of three frames** that
+are genuinely in stock from it, built at runtime from the live product index,
+so an option can never show a frame the shop cannot sell, and never shows a
+hole. A board that fails to load degrades the same way. Both paths are tested.
+
+The five boards currently live were generated (Higgsfield `gpt_image_2_6`,
+21:9) and ingested into Shopify Files, and they are `image_picker` settings —
+swap any of them in the theme editor without touching code.
 
 The grid is two columns at every width with the fifth option spanning the row.
 Five into two leaves one over, and a lone half-width tile at the bottom looks
@@ -131,9 +142,17 @@ A related one, same commit: the face and size glyphs are bare geometry — an
 an explicit `fill: none; stroke: currentColor` they took the SVG default of
 solid black and rendered as blobs rather than outlines.
 
-## The reveal
+## The reveal, and the ten
 
-A screen of its own now, rather than a line of text counting down.
+**One screen, not two.** The reel used to land on a screen of its own behind a
+"See my ten" button, which asked the customer to request the thing they had
+just answered five questions for. The reel now spins at the top of the result
+itself and the ten arrive underneath it when it stops. There is no click.
+
+The shelf is built into the DOM *before* the spin starts, so its images are
+already fetching while the reel turns and the ten land complete rather than
+popping in one card at a time. The column widens from reading width to shelf
+width as they arrive, transitioned, so it reads as the page making room.
 
 A countdown is a promise that something is being worked out. This shows the
 working: the reel spins through real frames, decelerates, and stops with the
@@ -201,6 +220,10 @@ to a later upload.
   1st and will report that it cannot reach the store rather than half-run.
   Attach Shopify to it in the claude.ai Routines UI. Until the quiz has been
   live for a month there is nothing for it to learn from anyway.
+- **Phone capture is switched off** (`collect_phone`, default false) for the
+  pilot. The result is what the customer answered five questions for, and a
+  form in front of it costs completions. The capture stays in the code for when
+  the quiz has earned the ask.
 - **The tint question is built and switched off** (`ask_tint`, default false).
   Only 39 of 271 product descriptions mention lens tint and nothing else
   records it, so there is no data to answer against. Turning it on without
