@@ -553,7 +553,7 @@
 
 @media (min-width: 760px) {
   .psq__hero { aspect-ratio: 21 / 7; max-height: min(34vh, 330px); }
-  .psq__strip { height: 112px; margin-top: 20px; }
+  .psq__strip { height: 120px; margin-top: 20px; }
 }
 
 .psq__wordmark {
@@ -593,7 +593,7 @@
    the reveal reel below, idling instead of landing. */
 .psq__strip {
   position: relative;
-  height: 128px;
+  height: 132px;
   margin: 26px 0 8px;
   overflow: hidden;
   /* A long fade at both ends. At 14% the fade was too short and too late: a
@@ -626,8 +626,16 @@
   place-items: center;
 }
 
-.psq__strip-track .psq__box { width: 118px; height: 62px; }
-.psq__strip-track img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+/* contain, not cover. The source photographs are square, so covering a 1.9:1
+   box threw away the top and bottom of every frame — which on eyewear is the
+   temples. Vancouver and Kingston both came out with their arms sliced off at
+   the box edge. Containing them in a taller box shows the whole frame, and
+   because the multiply blend drops the white studio background against the
+   paper there is no visible plate around it — the frame simply sits there.
+   They also read LARGER this way despite less cropping, because what cover
+   was cutting was the part that makes a frame legible as eyewear. */
+.psq__strip-track .psq__box { width: 146px; height: 92px; }
+.psq__strip-track img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 
 .psq__stat {
   margin: 18px 0 0;
@@ -648,7 +656,7 @@
 
 .psq__reel {
   position: relative;
-  height: 150px;
+  height: 168px;
   margin: 30px 0 26px;
   overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 28%, #000 72%, transparent);
@@ -671,13 +679,14 @@
    at a breakpoint — without touching the JavaScript. */
 .psq__reel-track .psq__box {
   width: 150px;
-  height: 84px;
+  height: 104px;
   transform: scale(0.74);
   opacity: 0.45;
   transition: transform 0.5s var(--psq-ease), opacity 0.5s var(--psq-ease);
 }
 
-.psq__reel-track img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
+/* contain, for the same reason as the strip above. */
+.psq__reel-track img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 
 /* Applied to the landed box once the spin finishes. */
 .psq__reel-track .psq__box.is-landed { transform: scale(1.2); opacity: 1; }
@@ -957,13 +966,14 @@
   /* The intro is the one screen that should fill the phone, because there is
      nothing under it to scroll to. */
   .psq__screen--intro { min-height: calc(100svh - 96px); justify-content: center; }
-  .psq__strip { height: 104px; margin: 20px 0 4px; }
+  .psq__strip { height: 112px; margin: 20px 0 4px; }
+  .psq__strip-track .psq__box { width: 124px; height: 78px; }
   .psq__intro-body { margin-top: 11px; }
 
   .psq__grid { grid-template-columns: repeat(2, 1fr); gap: 22px 12px; }
-  .psq__reel { height: 112px; margin: 22px 0 20px; }
+  .psq__reel { height: 136px; margin: 22px 0 20px; }
   .psq__reel-track { gap: 26px; }
-  .psq__reel-track .psq__box { width: 124px; height: 70px; }
+  .psq__reel-track .psq__box { width: 130px; height: 90px; }
   .psq__cta { min-height: 50px; margin-top: 16px; }
   .psq__divider { margin: 32px 0 16px; }
 }
