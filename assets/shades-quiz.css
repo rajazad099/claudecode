@@ -523,7 +523,10 @@
      everything under it — down the page. */
   margin-top: calc(0px - var(--psq-pad-top));
   margin-bottom: clamp(20px, 3.4vw, 32px);
-  aspect-ratio: 16 / 9;
+  /* 2:1, not 16:9. The hero is a wide lineup; a 16:9 box at 390px cropped the
+     outer two figures out of it entirely. 2:1 keeps all five and is 24px
+     shorter, which puts "Begin" that much higher up the first screen. */
+  aspect-ratio: 2 / 1;
   /* Capped hard. At 21:8 on a 1280px screen the band came out 468px tall and
      put "Begin" 252px below the fold on a 900px-high laptop, which is the one
      thing an opening screen must never do. */
@@ -537,9 +540,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* The frames are in the upper third of a portrait crop, so bias upward
-     rather than centring on the midriff. */
-  object-position: center 30%;
+  /* Overridden per-image by the hero_focus setting; this is only the fallback
+     for a hero chosen without one. */
+  object-position: center 35%;
   animation: psq-hero-in 1.1s var(--psq-ease) both;
 }
 

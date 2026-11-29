@@ -255,36 +255,6 @@
       apply: function (a, v) { a.spirit = v; }
     },
     {
-      /* THE ONE SHAPE THEY WILL NOT WEAR.
-
-         Every other question asks what someone wants, and people are vague
-         about that. They are never vague about what they hate. This asks for
-         one shape to keep out of the way, which is a cheap question to answer
-         and an unusually reliable signal.
-
-         It subtracts rather than excludes. Fourteen points is enough to push a
-         shape down the shelf and out of the ten in most fittings, but a frame
-         that is otherwise perfect for the face can still earn its way back,
-         and no shelf can be emptied by it.
-
-         None of the four vetoable shapes is a persona's shelf, and that is
-         deliberate. "Tiny lenses" was the obvious fifth and it had to go:
-         slim oval IS the Retired Supermodel's shelf, so picking her and then
-         vetoing it did nothing at all. An option that visibly fails to work
-         is worse than one fewer option. */
-      id: 'veto',
-      q: 'What is <em>unforgivable</em>?',
-      hint: 'One shape you will not be seen in. We will keep it out of your way.',
-      options: [
-        { v: 'riml',  l: 'Rimless anything',  s: 'Glasses should look like glasses', score: { riml: -14 } },
-        { v: 'round', l: 'Little round ones', s: 'You are not John Lennon',          score: { round: -14 } },
-        { v: 'wrap',  l: 'Wraparound shields', s: 'Not a cyclist. Never will be',    score: { wrap: -14 } },
-        { v: 'cate',  l: 'Cat eye',           s: 'Too much, every single time',      score: { cate: -14 } },
-        { v: 'none',  l: 'Nothing is',        s: 'Surprise me. I can take it',       score: {} }
-      ],
-      apply: function (a, v) { a.veto = v; }
-    },
-    {
       /* LENS TINT.
 
          Off by default, and that is not timidity — it is what the catalogue
@@ -1665,7 +1635,6 @@
         ' | styling: ' + (this.answers.gender || '-') +
         ' | aesthetic: ' + (this.answers.persona || '-') +
         ' | spirit: ' + (this.answers.spirit || '-') +
-        ' | vetoed: ' + (this.answers.veto || '-') +
         ' | matched: ' + results;
 
       var fd = new FormData();

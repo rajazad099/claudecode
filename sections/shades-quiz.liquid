@@ -362,12 +362,12 @@
                 sizes="100vw"
                 alt="{{ s.hero.alt | default: '' | escape }}"
                 width="{{ s.hero.width }}" height="{{ s.hero.height }}"
-                style="object-position: center {{ s.hero_focus | default: 10 }}%"
+                style="object-position: center {{ s.hero_focus | default: 35 }}%"
                 loading="eager" fetchpriority="high" decoding="async">
             </div>
           {%- endif -%}
           <p class="psq__wordmark">{{ s.eyebrow | default: 'The fitting room' }}</p>
-          <h2 class="psq__intro-title">{{ s.heading | default: 'Six questions. Then we tell you <em>who you are</em>.' }}</h2>
+          <h2 class="psq__intro-title">{{ s.heading | default: 'Five questions. Then we tell you <em>who you are</em>.' }}</h2>
           <p class="psq__intro-body">{{ s.intro | default: 'A minute, mostly spent looking at sunglasses. We read your face, your size and your taste, then hand you ten frames and a name you did not ask for.' }}</p>
 
           {%- comment -%} A slow reel of real frames, idling. The design's opening image. {%- endcomment -%}
@@ -506,7 +506,7 @@
       "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
-      "default": "Six questions. Then we tell you <em>who you are</em>."
+      "default": "Five questions. Then we tell you <em>who you are</em>."
     },
     {
       "type": "textarea",
@@ -842,8 +842,8 @@
       "step": 2,
       "unit": "%",
       "label": "Hero focal point",
-      "default": 10,
-      "info": "How far down the photograph the band is cut. The band is wide and shallow, so this decides what survives the crop: 10% lands on the eyes of a head-and-shoulders frame, higher moves down the body."
+      "default": 35,
+      "info": "How far down the photograph the band is cut. The band is wide and shallow, so this decides what survives the crop: lower lands on the eyes of a head-and-shoulders frame, higher moves down the body. 35% keeps whole heads in a standing lineup."
     },
     {
       "type": "header",
