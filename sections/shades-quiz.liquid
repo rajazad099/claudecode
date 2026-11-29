@@ -299,6 +299,18 @@
   data-dial-code="{{ s.dial_code | default: '+91' }}"
   {% if s.lead_endpoint != blank %}data-lead-endpoint="{{ s.lead_endpoint }}"{% endif %}
   data-card-section="{{ s.card_section | default: 'shades-quiz-card' }}"
+  {%- comment -%}
+    A vibe board per aesthetic. Where one is set it replaces that option's
+    collage of three product shots; where it is not, the collage stands. The
+    question is "which of these is you", and a mood answers that better than
+    three sunglasses do — but only if the image is good, so this stays a
+    choice rather than a hard swap.
+  {%- endcomment -%}
+  {%- if s.vibe_max != blank %}data-vibe-max="{{ s.vibe_max | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_finance != blank %}data-vibe-finance="{{ s.vibe_finance | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_explorer != blank %}data-vibe-explorer="{{ s.vibe_explorer | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_afterdark != blank %}data-vibe-afterdark="{{ s.vibe_afterdark | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_archive != blank %}data-vibe-archive="{{ s.vibe_archive | image_url: width: 900 }}"{% endif %}
   {% if s.fallback_collection != blank %}data-fallback="{{ s.fallback_collection.url }}"{% endif %}
 >
   <div class="psq__inner">
@@ -363,23 +375,6 @@
           The reel spins past, slows, and stops with the match in the middle.
           Everything written underneath is held back until it has landed.
         {%- endcomment -%}
-        <article class="psq__screen psq__screen--reveal" data-screen="reveal" hidden>
-          <h2 class="psq__q" data-psq-reveal-q tabindex="-1">{{ s.reveal_heading | default: 'Reading your <em>fit</em>…' }}</h2>
-          <p class="psq__sub" data-psq-reveal-sub>{{ s.reveal_body | default: 'Face, size, and the five you just judged.' }}</p>
-
-          <div class="psq__reel" data-psq-reel aria-hidden="true">
-            <div class="psq__reel-track" data-psq-reel-track></div>
-          </div>
-
-          <div class="psq__after-reel" data-psq-after-reel hidden>
-            <h3 class="psq__archetype" data-psq-archetype aria-live="polite"></h3>
-            <p class="psq__archetype-sub" data-psq-archetype-sub></p>
-            <ul class="psq__traits" data-psq-traits></ul>
-            <p><span class="psq__match" data-psq-match></span></p>
-            <button type="button" class="psq__cta" data-psq-reveal-go>{{ s.reveal_cta | default: 'See my ten' }}</button>
-          </div>
-        </article>
-
         {%- comment -%} ------------------------------------------- the lead ask {%- endcomment -%}
         <article class="psq__screen psq__screen--lead" data-screen="lead" hidden>
           <h2 class="psq__q">{{ s.lead_heading | default: 'Where should we <em>send it</em>?' }}</h2>
@@ -409,24 +404,42 @@
           <p><button type="button" class="psq__text-link" data-psq-phone-skip>{{ s.lead_skip | default: 'Skip — just show me' }}</button></p>
         </article>
 
-        {%- comment -%} ---------------------------------------------- the shelf {%- endcomment -%}
+        {%- comment -%}
+          ------------------------------------------- the reveal AND the shelf
+
+          One screen, not two. The reel used to land on its own screen behind a
+          "See my ten" button, which asked the customer to request the thing
+          they had just answered five questions for. The reel now spins at the
+          top of the result itself and the ten arrive underneath it when it
+          stops — no click, nothing held back.
+        {%- endcomment -%}
         <article class="psq__screen psq__screen--result" data-screen="result" hidden>
-          <div class="psq__shelf-head">
-            <h2 class="psq__q" data-psq-alias tabindex="-1"></h2>
-            <p class="psq__sub" data-psq-verdict></p>
-            <ul class="psq__traits" data-psq-result-traits></ul>
+          <h2 class="psq__q" data-psq-reveal-q tabindex="-1">{{ s.reveal_heading | default: 'Reading your <em>fit</em>…' }}</h2>
+          <p class="psq__sub" data-psq-reveal-sub>{{ s.reveal_body | default: 'Face, size, and the look you picked.' }}</p>
+
+          <div class="psq__reel" data-psq-reel aria-hidden="true">
+            <div class="psq__reel-track" data-psq-reel-track></div>
           </div>
 
-          <p class="psq__divider" data-psq-divider-primary></p>
-          <div class="psq__grid" data-psq-grid></div>
-          <p class="psq__empty" data-psq-empty hidden></p>
+          <div class="psq__after-reel" data-psq-after-reel hidden>
+            <h3 class="psq__archetype" data-psq-archetype aria-live="polite"></h3>
+            <p class="psq__archetype-sub" data-psq-archetype-sub></p>
+            <ul class="psq__traits" data-psq-traits></ul>
+            <p><span class="psq__match" data-psq-match></span></p>
+          </div>
 
-          <div class="psq__row">
-            <button type="button" class="psq__text-link" data-psq-retake>{{ s.retake_label | default: 'Take it again' }}</button>
-            {%- if s.fallback_collection != blank -%}
-              <a class="psq__text-link" href="{{ s.fallback_collection.url }}">{{ s.browse_label | default: 'Explore the full collection' }}</a>
-            {%- endif -%}
-            <button type="button" class="psq__text-link" data-psq-share>{{ s.share_label | default: 'Copy my result' }}</button>
+          <div class="psq__shelf" data-psq-shelf hidden>
+            <p class="psq__divider" data-psq-divider-primary></p>
+            <div class="psq__grid" data-psq-grid></div>
+            <p class="psq__empty" data-psq-empty hidden></p>
+
+            <div class="psq__row">
+              <button type="button" class="psq__text-link" data-psq-retake>{{ s.retake_label | default: 'Take it again' }}</button>
+              {%- if s.fallback_collection != blank -%}
+                <a class="psq__text-link" href="{{ s.fallback_collection.url }}">{{ s.browse_label | default: 'Explore the full collection' }}</a>
+              {%- endif -%}
+              <button type="button" class="psq__text-link" data-psq-share>{{ s.share_label | default: 'Copy my result' }}</button>
+            </div>
           </div>
         </article>
 
@@ -525,13 +538,7 @@
       "type": "text",
       "id": "reveal_body",
       "label": "Reveal sub-line",
-      "default": "Face, size, and the five you just judged."
-    },
-    {
-      "type": "text",
-      "id": "reveal_cta",
-      "label": "Reveal button",
-      "default": "See my ten"
+      "default": "Face, size, and the look you picked."
     },
     {
       "type": "header",
@@ -541,7 +548,8 @@
       "type": "checkbox",
       "id": "collect_phone",
       "label": "Ask for a WhatsApp number before the result",
-      "default": true
+      "default": false,
+      "info": "Off for the pilot. The result is the thing the customer answered five questions for \u2014 putting a form in front of it costs completions. Turn on once the quiz has earned the ask."
     },
     {
       "type": "checkbox",
@@ -785,6 +793,19 @@
       "id": "col_sale",
       "label": "Markdowns"
     },
+    {
+      "type": "header",
+      "content": "Vibe boards"
+    },
+    {
+      "type": "paragraph",
+      "content": "One image per aesthetic on the \u201cwhich of these is you\u201d question. Any left empty fall back to a collage of three in-stock frames from that aesthetic. Wide crops work best \u2014 roughly 21:9."
+    },
+    { "type": "image_picker", "id": "vibe_max",       "label": "Maximalist" },
+    { "type": "image_picker", "id": "vibe_finance",   "label": "High Finance" },
+    { "type": "image_picker", "id": "vibe_explorer",  "label": "Explorer" },
+    { "type": "image_picker", "id": "vibe_afterdark", "label": "After Dark" },
+    { "type": "image_picker", "id": "vibe_archive",   "label": "The Archive" },
     {
       "type": "header",
       "content": "Extra collections to read from"

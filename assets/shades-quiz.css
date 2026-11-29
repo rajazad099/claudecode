@@ -401,6 +401,24 @@
 
 .psq__opt:last-child .psq__tile { height: 76px; }
 
+/* A vibe board fills its tile edge to edge. No multiply here: these are
+   full-bleed photographs, not cut-outs on a white plate, so blending them
+   into the tile would only wash them out. */
+.psq__tile--vibe { overflow: hidden; background: rgba(var(--psq-fg-rgb), 0.04); }
+
+.psq__tile--vibe img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: psq-pop 0.5s var(--psq-ease) both;
+  animation-delay: calc(var(--i, 0) * 50ms + 120ms);
+  transition: transform 0.6s var(--psq-ease);
+}
+
+.psq__opt:hover .psq__tile--vibe img { transform: scale(1.04); }
+.psq__opt.is-on .psq__tile--vibe img { transform: scale(1.04); }
+
 /* Placed with `top`, never with a percentage `margin-top`.
    A percentage margin resolves against the containing block's WIDTH, not its
    height — so the -22% that sat a frame nicely inside a 175px-wide tile became
@@ -668,12 +686,24 @@
 /* The result steps out of the narrow column and uses the page, because
    this is now a shop and not a questionnaire. */
 
-.psq__screen--result { text-align: center; }
+.psq__screen--result { text-align: center; justify-content: center; }
 
-.psq.is-result .psq__stack { max-width: 1120px; min-height: 0; }
+/* The result is one screen in two acts, so the column changes width between
+   them. While the reel is turning it is a reading column; once the ten arrive
+   it opens out to the shelf. Transitioned, so it reads as the page making room
+   rather than as a reflow. */
+.psq.is-result .psq__stack {
+  max-width: 560px;
+  min-height: 0;
+  transition: max-width 0.6s var(--psq-ease);
+}
+
+.psq.is-result.is-shelf .psq__stack { max-width: 1120px; }
 .psq.is-result .psq__ambient { display: none; }
 
-.psq__shelf-head { max-width: 460px; margin: 0 auto 6px; }
+/* The ten, arriving under the name. */
+.psq__shelf[hidden] { display: none; }
+.psq__shelf { animation: psq-rise 0.55s var(--psq-ease) both; }
 
 .psq__grid .psq__divider { grid-column: 1 / -1; margin: 18px 0 2px; }
 

@@ -111,11 +111,17 @@
   data-use-learned=""
   data-utm-campaign="fitting-room"
   data-ask-tint="false"
-  data-collect-phone="true"
+  data-collect-phone="false"
   data-phone-required="false"
   data-dial-code="+91"
   
   data-card-section="shades-quiz-card"
+  
+  
+  
+  
+  
+  
   data-fallback="https://www.projectshades.com/collections/all"
 >
   <div class="psq__inner">
@@ -168,23 +174,6 @@
         </article>
 
         
-        <article class="psq__screen psq__screen--reveal" data-screen="reveal" hidden>
-          <h2 class="psq__q" data-psq-reveal-q tabindex="-1">Reading your <em>fit</em>…</h2>
-          <p class="psq__sub" data-psq-reveal-sub>Face, size, and the five you just judged.</p>
-
-          <div class="psq__reel" data-psq-reel aria-hidden="true">
-            <div class="psq__reel-track" data-psq-reel-track></div>
-          </div>
-
-          <div class="psq__after-reel" data-psq-after-reel hidden>
-            <h3 class="psq__archetype" data-psq-archetype aria-live="polite"></h3>
-            <p class="psq__archetype-sub" data-psq-archetype-sub></p>
-            <ul class="psq__traits" data-psq-traits></ul>
-            <p><span class="psq__match" data-psq-match></span></p>
-            <button type="button" class="psq__cta" data-psq-reveal-go>See my ten</button>
-          </div>
-        </article>
-
         
         <article class="psq__screen psq__screen--lead" data-screen="lead" hidden>
           <h2 class="psq__q">Where should we <em>send it</em>?</h2>
@@ -216,22 +205,32 @@
 
         
         <article class="psq__screen psq__screen--result" data-screen="result" hidden>
-          <div class="psq__shelf-head">
-            <h2 class="psq__q" data-psq-alias tabindex="-1"></h2>
-            <p class="psq__sub" data-psq-verdict></p>
-            <ul class="psq__traits" data-psq-result-traits></ul>
+          <h2 class="psq__q" data-psq-reveal-q tabindex="-1">Reading your <em>fit</em>…</h2>
+          <p class="psq__sub" data-psq-reveal-sub>Face, size, and the look you picked.</p>
+
+          <div class="psq__reel" data-psq-reel aria-hidden="true">
+            <div class="psq__reel-track" data-psq-reel-track></div>
           </div>
 
-          <p class="psq__divider" data-psq-divider-primary></p>
-          <div class="psq__grid" data-psq-grid></div>
-          <p class="psq__empty" data-psq-empty hidden></p>
+          <div class="psq__after-reel" data-psq-after-reel hidden>
+            <h3 class="psq__archetype" data-psq-archetype aria-live="polite"></h3>
+            <p class="psq__archetype-sub" data-psq-archetype-sub></p>
+            <ul class="psq__traits" data-psq-traits></ul>
+            <p><span class="psq__match" data-psq-match></span></p>
+          </div>
 
-          <div class="psq__row">
-            <button type="button" class="psq__text-link" data-psq-retake>Take it again</button>
-            
-              <a class="psq__text-link" href="https://www.projectshades.com/collections/all">Explore the full collection</a>
-            
-            <button type="button" class="psq__text-link" data-psq-share>Copy my result</button>
+          <div class="psq__shelf" data-psq-shelf hidden>
+            <p class="psq__divider" data-psq-divider-primary></p>
+            <div class="psq__grid" data-psq-grid></div>
+            <p class="psq__empty" data-psq-empty hidden></p>
+
+            <div class="psq__row">
+              <button type="button" class="psq__text-link" data-psq-retake>Take it again</button>
+              
+                <a class="psq__text-link" href="https://www.projectshades.com/collections/all">Explore the full collection</a>
+              
+              <button type="button" class="psq__text-link" data-psq-share>Copy my result</button>
+            </div>
           </div>
         </article>
 

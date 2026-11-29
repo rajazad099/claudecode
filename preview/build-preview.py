@@ -30,7 +30,7 @@ SETTINGS = {
     "remember_result": "true",
     "use_theme_cards": "false",
     "card_section": "shades-quiz-card",
-    "collect_phone": "true",
+    "collect_phone": "false",
     "phone_required": "false",
 }
 

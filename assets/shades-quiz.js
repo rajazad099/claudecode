@@ -1026,9 +1026,7 @@
       phoneErr: q('[data-psq-phone-error]'),
       phoneSkip: q('[data-psq-phone-skip]'),
 
-      alias: q('[data-psq-alias]'),
-      verdict: q('[data-psq-verdict]'),
-      resultTraits: q('[data-psq-result-traits]'),
+      shelf: q('[data-psq-shelf]'),
       dividerPrimary: q('[data-psq-divider-primary]'),
       grid: q('[data-psq-grid]'),
       empty: q('[data-psq-empty]')
@@ -1051,7 +1049,6 @@
     on('[data-psq-start]', 'click', function () { self.start(); });
     on('[data-psq-back]', 'click', function () { self.back(); });
     on('[data-psq-skip]', 'click', function () { self.answer(null); });
-    on('[data-psq-reveal-go]', 'click', function () { self.askPhone(); });
     on('[data-psq-phone-send]', 'click', function () { self.submitPhone(); });
     on('[data-psq-phone-skip]', 'click', function () { self.finish(); });
     on('[data-psq-retake]', 'click', function () { self.reset(); });
@@ -1308,10 +1305,44 @@
           ((q.id === 'face' ? FACE_GLYPH : SIZE_GLYPH)[opt.v] || '') + '</svg>';
         b.appendChild(fig);
       } else if (q.figures === 'collage') {
-        /* Three real frames off that aesthetic's own shelf. If the shop is too
-           sold out to show any, the option still works — it just reads as a
-           label, which is what it used to be. */
-        /* Nothing appears on two tiles. Several frames sit in more than one
+        /* A vibe board if the shop has set one for this aesthetic.
+
+           "Which of these is you" is a question about mood, and three product
+           cut-outs are a poor answer to it: they say what is in the collection,
+           not what it feels like to wear one. An image says the second thing in
+           a glance. Per-aesthetic and optional, so an aesthetic without a board
+           keeps its collage rather than showing a hole. */
+        var vibe = self.root.dataset['vibe' + opt.v.charAt(0).toUpperCase() + opt.v.slice(1)];
+        if (vibe) {
+          var board = document.createElement('span');
+          board.className = 'psq__tile psq__tile--vibe';
+          board.style.setProperty('--i', i);
+          var bimg = document.createElement('img');
+          bimg.src = vibe;
+          bimg.alt = '';
+          bimg.loading = i < 2 ? 'eager' : 'lazy';
+          bimg.decoding = 'async';
+          /* A board that 404s leaves the option working, just without its
+             picture — which beats a broken-image icon on a live shop. */
+          bimg.addEventListener('error', function () { board.remove(); });
+          board.appendChild(bimg);
+          b.appendChild(board);
+
+          var vlab = document.createElement('span');
+          vlab.className = 'psq__opt-l';
+          vlab.textContent = opt.l;
+          b.appendChild(vlab);
+
+          b.addEventListener('click', function () { self.answer(opt.v); });
+          self.el.options.appendChild(b);
+          return;
+        }
+
+        /* Three real frames off that aesthetic's own shelf, when there is no
+           board. If the shop is too sold out to show any, the option still
+           works — it just reads as a label, which is what it used to be.
+
+           Nothing appears on two tiles. Several frames sit in more than one
            aesthetic's collection — Metro Spider is both oversized and techno —
            and seeing the same pair of sunglasses under two different labels
            makes the labels look arbitrary, which is the opposite of what this
@@ -1402,13 +1433,22 @@
     this.shelf = splitShelf(this.results, this.count, this.answers.persona, this.answers);
     var top = this.shelf.primary.concat(this.shelf.alternates);
 
-    /* Nothing to spin to. Skip the theatre and go straight to the shelf, which
-       will say for itself that it came up empty. */
-    if (!top.length || !this.el.reel) return this.askPhone();
-
-    this.show('reveal');
+    /* The shelf is built now and shown when the reel stops. Rendering it up
+       front rather than after the spin means the ten are already laid out and
+       their images already fetching while the reel is still turning, so they
+       arrive complete instead of popping in one at a time. */
+    this.renderResult();
+    this.show('result');
+    this.root.classList.add('is-result');
     this.el.back.hidden = true;
+
+    /* Nothing to spin to. Skip the theatre; the shelf says for itself that it
+       came up empty. */
+    if (!top.length || !this.el.reel) return this.finish();
+
     this.el.afterReel.hidden = true;
+    this.el.shelf.hidden = true;
+    this.root.classList.remove('is-shelf');
     this.el.reel.innerHTML = '';
     this.el.reel.style.transition = 'none';
 
@@ -1477,7 +1517,7 @@
   };
 
   /* What the reel stopped on, named. */
-  Quiz.prototype.name = function () {
+  Quiz.prototype.name = function (quiet) {
     var a = this.answers;
     var arch = archetypeFor(a);
     var face = a.face || 'oval';
@@ -1506,6 +1546,12 @@
     this.el.afterReel.hidden = false;
     this.el.archetype.focus && this.el.archetype.focus();
     this.emit('reveal', { archetype: arch.n, face: face });
+
+    /* Straight on to the ten. Nobody is asked to press a button to be shown
+       the thing they just answered five questions for. */
+    if (quiet) return;
+    var self = this;
+    setTimeout(function () { self.askPhone(); }, self.reduced ? 0 : 520);
   };
 
   /* ---------------------------------------------------------------- the ask */
@@ -1582,25 +1628,19 @@
 
   /* -------------------------------------------------------------- the shelf */
 
-  Quiz.prototype.finish = function (restored) {
+  /* Builds the shelf into the DOM without showing it. Split out from finish()
+     so the reel can have the ten laid out and their images already fetching
+     while it is still turning — they arrive complete rather than popping in
+     one card at a time behind the spin. */
+  Quiz.prototype.renderResult = function () {
     var a = this.answers;
-    var results = this.results || rank(this.products, a,
-      { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count });
-    var shelf = this.shelf || splitShelf(results, this.count, a.persona, a);
+    if (!this.results) {
+      this.results = rank(this.products, a,
+        { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count });
+    }
+    if (!this.shelf) this.shelf = splitShelf(this.results, this.count, a.persona, a);
+    var shelf = this.shelf;
     var top = shelf.primary.concat(shelf.alternates);
-    var face = a.face || 'oval';
-    var arch = archetypeFor(a);
-
-    this.el.alias.textContent = arch.n;
-    this.el.verdict.textContent = arch.d + ' ' + (WHY[face] || '');
-
-    this.el.resultTraits.innerHTML = '';
-    traitsFor(a).forEach(function (w, i) {
-      var li = document.createElement('li');
-      li.style.setProperty('--t', TRAIT_HUES[i % TRAIT_HUES.length]);
-      li.textContent = w;
-      this.el.resultTraits.appendChild(li);
-    }, this);
 
     if (this.el.dividerPrimary) {
       this.el.dividerPrimary.textContent = shelf.alternates.length
@@ -1615,17 +1655,35 @@
     if (!top.length) {
       this.el.empty.hidden = false;
       this.el.empty.innerHTML = 'Nothing in stock matches that fitting exactly right now.' +
-        (fb ? ' <a href="' + fb + '">Browse the whole shelf</a> — or take it again.' : '');
+        (fb ? ' <a href="' + fb + '">Browse the whole shelf</a> \u2014 or take it again.' : '');
     } else {
       this.el.empty.hidden = true;
     }
+    return top;
+  };
+
+  /* The ten arrive. Reached either from the reel landing or, for a restored
+     result, straight away — somebody coming back to a shelf they have already
+     seen does not need it revealed to them a second time. */
+  Quiz.prototype.finish = function (restored) {
+    var a = this.answers;
+    var top = this.renderResult();
+    var arch = archetypeFor(a);
 
     this.show('result');
     this.el.back.hidden = true;
     this.root.classList.add('is-result');
+
+    /* A restored result skips the reel, so nothing has named it yet. */
+    if (this.el.afterReel.hidden) this.name(true);
+    this.el.afterReel.hidden = false;
+    this.el.shelf.hidden = false;
+    /* Widens the column from the reveal\'s reading width to the shelf\'s. */
+    this.root.classList.add('is-shelf');
+
     if (this.persist && !restored) this.save();
     this.emit('complete', {
-      face: face, archetype: arch.n,
+      face: a.face || 'oval', archetype: arch.n,
       products: top.map(function (r) { return r.p.h; })
     });
   };
@@ -1744,7 +1802,7 @@
   };
 
   Quiz.prototype.share = function (btn) {
-    var alias = this.el.alias.textContent;
+    var alias = this.el.archetype.textContent;
     var names = Array.prototype.map.call(
       this.el.grid.querySelectorAll('.psq__card-name, .card-product-title-h3'),
       function (n) { return n.textContent.trim(); }
@@ -1777,7 +1835,9 @@
     try { localStorage.removeItem(this.key); } catch (e) {}
     this.results = null;
     this.shelf = null;
-    this.root.classList.remove('is-result');
+    this.root.classList.remove('is-result', 'is-shelf');
+    if (this.el.shelf) this.el.shelf.hidden = true;
+    if (this.el.afterReel) this.el.afterReel.hidden = true;
     this.show('intro');
     this.el.back.hidden = true;
     if (this.el.resume) this.el.resume.hidden = true;
