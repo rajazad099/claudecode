@@ -242,9 +242,11 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2024-08-14at14.04.04_2.jpg?v=1767270451",
   "ia": "[ Spectre ] Classic Rectangular Sunglasses - projectshades",
   "c": [
+   "medium",
    "men",
    "rect",
-   "sale"
+   "sale",
+   "small"
   ]
  },
  {
@@ -323,8 +325,10 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsApp_Image_2025-12-15_at_19.54.26.jpg?v=1765808838",
   "ia": "[ Liberty ] Vintage Unisex Glasses - projectshades",
   "c": [
+   "medium",
    "men",
    "rect",
+   "small",
    "women"
   ]
  },
@@ -636,6 +640,7 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/db03010c-3f7c-4981-ba99-0f1d818596c6.jpg?v=1761895077",
   "ia": "[ FESTIVE SZN SPL ] Ethnic Rectangular Sunglasses - projectshades",
   "c": [
+   "medium",
    "rect",
    "women"
   ]
@@ -1067,7 +1072,9 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2024-01-02at20.04.06_2.jpg?v=1707073648",
   "ia": "[ Luna ] Vintage Oval Sunglasses - projectshades",
   "c": [
-   "oval"
+   "medium",
+   "oval",
+   "small"
   ]
  },
  {
@@ -1097,7 +1104,7 @@
   "p": 99900,
   "pf": "₹999",
   "a": true,
-  "iv": 138,
+  "iv": 136,
   "rt": 4.72,
   "rc": 18,
   "fw": 148,
@@ -1586,7 +1593,9 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2026-02-26at15.07.18_eb9a4ba2-266c-4a4a-bfbb-a7e104587bb8.jpg?v=1772099782",
   "ia": "[ Monarch ] Metal Oval Sunglasses : Gold - projectshades",
   "c": [
+   "medium",
    "oval",
+   "small",
    "women"
   ]
  },
@@ -2141,7 +2150,9 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsApp_Image_2025-04-24_at_15.07.38_2.jpg?v=1745487837",
   "ia": "[ Tara 2.0 ] Vintage Round Sunglasses - projectshades",
   "c": [
+   "medium",
    "round",
+   "small",
    "vint",
    "women"
   ]
@@ -2177,7 +2188,9 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2025-10-31at12.13.49.jpg?v=1761893214",
   "ia": "[ Orbit ] Unisex Round Sunglasses - projectshades",
   "c": [
+   "medium",
    "round",
+   "small",
    "vint"
   ]
  },
@@ -2192,6 +2205,7 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/4376f177-d1f0-4bf3-acf7-58db3e06fbb4.jpg?v=1761895423",
   "ia": "[ FESTIVE SZN SPL ] Ethnic Round Sunglasses - projectshades",
   "c": [
+   "medium",
    "round",
    "women"
   ]
@@ -2732,6 +2746,8 @@
   "ia": "[ Aurora ] Cateye 90's Archive Glasses - projectshades",
   "c": [
    "cate",
+   "large",
+   "medium",
    "sale",
    "vint",
    "women"
@@ -3056,6 +3072,8 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Sf360388359b148aeacb17d6d6e69a6286.jpg_640x640Q90.jpg__1.webp?v=1710051991",
   "ia": "[ Cosmopolitan ] Vintage Wraparound Sunglasses - projectshades",
   "c": [
+   "large",
+   "medium",
    "vint",
    "women",
    "wrap"
@@ -3600,6 +3618,8 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2023-11-08at12.21.02.jpg?v=1707144194",
   "ia": "[ Opium ] Oversized High Street Sunglasses - projectshades",
   "c": [
+   "large",
+   "medium",
    "men",
    "ovsz"
   ]
@@ -3637,6 +3657,8 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2024-05-31at21.36.51_3.jpg?v=1717171870",
   "ia": "[ Quantum ] Chrome Oversized Sunglasses - projectshades",
   "c": [
+   "large",
+   "medium",
    "ovsz",
    "tech"
   ]
@@ -4347,6 +4369,8 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2024-02-23at18.52.15_2.jpg?v=1708695125",
   "ia": "[ Phantom ] Futuristic Unisex Sunglasses - projectshades",
   "c": [
+   "large",
+   "medium",
    "men"
   ]
  },
@@ -4361,6 +4385,8 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Photoroom-20240412_122634.png?v=1712906574",
   "ia": "[ Fluff ] Masquerade Fur Sunglasses - projectshades",
   "c": [
+   "large",
+   "medium",
    "men",
    "women"
   ]
@@ -4416,6 +4442,8 @@
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2025-05-21at20.21.16.jpg?v=1747831441",
   "ia": "[ Akita ] Unisex Aviator Sunglasses - projectshades",
   "c": [
+   "large",
+   "medium",
    "men",
    "vint"
   ]
@@ -4456,6 +4484,21 @@
    "medium",
    "vint",
    "women"
+  ]
+ },
+ {
+  "h": "zeus-top-bar-sunglasses",
+  "t": "[ Zeus ] Top Bar Sunglasses",
+  "u": "https://www.projectshades.com/products/zeus-top-bar-sunglasses",
+  "p": 109900,
+  "pf": "₹1,099",
+  "a": true,
+  "iv": 18,
+  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/f2a21537-1605-4404-9401-819812aa39de_9fba3a70fb96d533a9e98c9a26255849_jpeg.jpg?v=1711526439",
+  "ia": "[ Zeus ] Top Bar Sunglasses - projectshades",
+  "c": [
+   "medium",
+   "small"
   ]
  },
  {
@@ -4537,122 +4580,6 @@
    "medium",
    "small",
    "summer",
-   "women"
-  ]
- },
- {
-  "h": "riptide-compact-squared-sunglasses-brown",
-  "t": "[ Riptide ] Compact Squared Sunglasses : Brown",
-  "u": "https://www.projectshades.com/products/riptide-compact-squared-sunglasses-brown",
-  "p": 149900,
-  "pf": "₹1,499",
-  "a": false,
-  "iv": 0,
-  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Angle2_PS_Jsstudio_Final-71.jpg?v=1770710681",
-  "ia": "[ Riptide ] Compact Squared Sunglasses : Brown - projectshades",
-  "c": [
-   "medium",
-   "men",
-   "rect",
-   "small",
-   "summer",
-   "women"
-  ]
- },
- {
-  "h": "riptide-compact-squared-sunglasses-blue",
-  "t": "[ Riptide ] Compact Squared Sunglasses : Blue",
-  "u": "https://www.projectshades.com/products/riptide-compact-squared-sunglasses-blue",
-  "p": 149900,
-  "pf": "₹1,499",
-  "a": true,
-  "iv": 88,
-  "rt": 5.0,
-  "rc": 2,
-  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Angle2_PS_Jsstudio_Final-74.jpg?v=1770711007",
-  "ia": "[ Riptide ] Compact Squared Sunglasses : Blue - projectshades",
-  "c": [
-   "medium",
-   "men",
-   "rect",
-   "small",
-   "summer",
-   "women"
-  ]
- },
- {
-  "h": "riptide-compact-squared-sunglasses-black-black",
-  "t": "[ Riptide ] Compact Squared Sunglasses : Black/Black",
-  "u": "https://www.projectshades.com/products/riptide-compact-squared-sunglasses-black-black",
-  "p": 149900,
-  "pf": "₹1,499",
-  "a": true,
-  "iv": 15,
-  "rt": 5.0,
-  "rc": 2,
-  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Angle2_PS_Jsstudio_Final-73.jpg?v=1770711253",
-  "ia": "[ Riptide ] Compact Squared Sunglasses : Black/Black - projectshades",
-  "c": [
-   "medium",
-   "men",
-   "rect",
-   "small",
-   "summer",
-   "women"
-  ]
- },
- {
-  "h": "riptide-compact-squared-sunglasses-black-silver",
-  "t": "[ Riptide ] Compact Squared Sunglasses : Black/Silver",
-  "u": "https://www.projectshades.com/products/riptide-compact-squared-sunglasses-black-silver",
-  "p": 149900,
-  "pf": "₹1,499",
-  "a": false,
-  "iv": 0,
-  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Angle2_PS_Jsstudio_Final-72.jpg?v=1770711493",
-  "ia": "[ Riptide ] Compact Squared Sunglasses : Black/Silver - projectshades",
-  "c": [
-   "medium",
-   "men",
-   "rect",
-   "small",
-   "summer",
-   "women"
-  ]
- },
- {
-  "h": "lex-polarised-sports-sunglasses-red",
-  "t": "[ Lex ] Polarised Sports Sunglasses : Red",
-  "u": "https://www.projectshades.com/products/lex-polarised-sports-sunglasses-red",
-  "p": 239900,
-  "pf": "₹2,399",
-  "a": true,
-  "iv": 10,
-  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Angle1_PSSportFinal_Jsstudio-8.jpg?v=1776088232",
-  "ia": "[ Lex ] Polarised Sports Sunglasses : Red - projectshades",
-  "c": [
-   "medium",
-   "men",
-   "small",
-   "sport",
-   "women"
-  ]
- },
- {
-  "h": "lex-polarised-sports-sunglasses-black-blue",
-  "t": "[ Lex ] Polarised Sports Sunglasses : Black/Blue",
-  "u": "https://www.projectshades.com/products/lex-polarised-sports-sunglasses-black-blue",
-  "p": 239900,
-  "pf": "₹2,399",
-  "a": false,
-  "iv": 0,
-  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Angle1_PSSportFinal_Jsstudio-9_1.jpg?v=1776088920",
-  "ia": "[ Lex ] Polarised Sports Sunglasses : Black/Blue - projectshades",
-  "c": [
-   "medium",
-   "men",
-   "small",
-   "sport",
    "women"
   ]
  },
@@ -5086,6 +5013,42 @@
   ]
  },
  {
+  "h": "lex-polarised-sports-sunglasses-red",
+  "t": "[ Lex ] Polarised Sports Sunglasses : Red",
+  "u": "https://www.projectshades.com/products/lex-polarised-sports-sunglasses-red",
+  "p": 239900,
+  "pf": "₹2,399",
+  "a": true,
+  "iv": 10,
+  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Angle1_PSSportFinal_Jsstudio-8.jpg?v=1776088232",
+  "ia": "[ Lex ] Polarised Sports Sunglasses : Red - projectshades",
+  "c": [
+   "medium",
+   "men",
+   "small",
+   "sport",
+   "women"
+  ]
+ },
+ {
+  "h": "lex-polarised-sports-sunglasses-black-blue",
+  "t": "[ Lex ] Polarised Sports Sunglasses : Black/Blue",
+  "u": "https://www.projectshades.com/products/lex-polarised-sports-sunglasses-black-blue",
+  "p": 239900,
+  "pf": "₹2,399",
+  "a": false,
+  "iv": 0,
+  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/Angle1_PSSportFinal_Jsstudio-9_1.jpg?v=1776088920",
+  "ia": "[ Lex ] Polarised Sports Sunglasses : Black/Blue - projectshades",
+  "c": [
+   "medium",
+   "men",
+   "small",
+   "sport",
+   "women"
+  ]
+ },
+ {
   "h": "zod-semi-rimless-polarised-sunglasses",
   "t": "[ Zod ] Semi-Rimless Polarised Sunglasses : Photochromatic",
   "u": "https://www.projectshades.com/products/zod-semi-rimless-polarised-sunglasses",
@@ -5179,18 +5142,6 @@
   "rc": 2,
   "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/WhatsAppImage2024-03-07at20.30.17.jpg?v=1709824438",
   "ia": "[ Chani ] Gothic Eyewear Jewellery - projectshades",
-  "c": []
- },
- {
-  "h": "zeus-top-bar-sunglasses",
-  "t": "[ Zeus ] Top Bar Sunglasses",
-  "u": "https://www.projectshades.com/products/zeus-top-bar-sunglasses",
-  "p": 109900,
-  "pf": "₹1,099",
-  "a": true,
-  "iv": 18,
-  "i": "https://cdn.shopify.com/s/files/1/0572/3475/1628/files/f2a21537-1605-4404-9401-819812aa39de_9fba3a70fb96d533a9e98c9a26255849_jpeg.jpg?v=1711526439",
-  "ia": "[ Zeus ] Top Bar Sunglasses - projectshades",
   "c": []
  },
  {
