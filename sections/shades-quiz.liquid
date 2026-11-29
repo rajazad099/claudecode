@@ -335,6 +335,23 @@
 
         {%- comment -%} ------------------------------------------- the opening {%- endcomment -%}
         <article class="psq__screen psq__screen--intro is-active" data-screen="intro">
+          {%- comment -%}
+            The opening image. Full bleed, above everything, because the space
+            over the wordmark was empty and an eyewear house should lead with a
+            picture rather than with a line of grey type. Optional: without it
+            the intro closes up and starts at the wordmark as before.
+          {%- endcomment -%}
+          {%- if s.hero != blank -%}
+            <div class="psq__hero">
+              <img
+                src="{{ s.hero | image_url: width: 1800 }}"
+                srcset="{{ s.hero | image_url: width: 760 }} 760w, {{ s.hero | image_url: width: 1200 }} 1200w, {{ s.hero | image_url: width: 1800 }} 1800w"
+                sizes="100vw"
+                alt="{{ s.hero.alt | default: '' | escape }}"
+                width="{{ s.hero.width }}" height="{{ s.hero.height }}"
+                loading="eager" fetchpriority="high" decoding="async">
+            </div>
+          {%- endif -%}
           <p class="psq__wordmark">{{ s.eyebrow | default: 'The fitting room' }}</p>
           <h2 class="psq__intro-title">{{ s.heading | default: 'Find the frames that <em>fit your face</em>.' }}</h2>
           <p class="psq__intro-body">{{ s.intro | default: 'Five questions, mostly spent looking at sunglasses. We read your face and what you actually like — then pull the ten that match.' }}</p>
@@ -792,6 +809,16 @@
       "type": "collection",
       "id": "col_sale",
       "label": "Markdowns"
+    },
+    {
+      "type": "header",
+      "content": "Opening image"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero",
+      "label": "Hero",
+      "info": "Runs full bleed across the top of the opening screen. A wide editorial crop works best. Leave empty and the intro starts at the wordmark instead."
     },
     {
       "type": "header",

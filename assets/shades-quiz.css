@@ -411,6 +411,10 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* These are portrait editorial frames cropped into a 2.3:1 band. Centred,
+     the band lands on the waist; the faces and the eyewear are in the upper
+     third, so the crop is biased up. */
+  object-position: center 28%;
   animation: psq-pop 0.5s var(--psq-ease) both;
   animation-delay: calc(var(--i, 0) * 50ms + 120ms);
   transition: transform 0.6s var(--psq-ease);
@@ -511,6 +515,42 @@
 
 .psq__screen--intro { justify-content: center; }
 
+/* THE OPENING IMAGE.
+   Full bleed, edge to edge, above the wordmark. The column it sits in is
+   420px wide and centred, so it breaks out of it the usual way; the section
+   already carries `overflow-x: clip`, which is what keeps 100vw from
+   producing a scrollbar. */
+.psq__hero {
+  position: relative;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  margin-bottom: clamp(22px, 4vw, 38px);
+  aspect-ratio: 16 / 9;
+  max-height: 46vh;
+  overflow: hidden;
+  background: rgba(var(--psq-fg-rgb), 0.04);
+}
+
+.psq__hero img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* The frames are in the upper third of a portrait crop, so bias upward
+     rather than centring on the midriff. */
+  object-position: center 30%;
+  animation: psq-hero-in 1.1s var(--psq-ease) both;
+}
+
+@keyframes psq-hero-in {
+  from { opacity: 0; transform: scale(1.04); }
+  to   { opacity: 1; transform: none; }
+}
+
+@media (min-width: 760px) {
+  .psq__hero { aspect-ratio: 21 / 8; max-height: 52vh; }
+}
+
 .psq__wordmark {
   font-family: var(--psq-head-font);
   font-size: 10px;
@@ -551,8 +591,13 @@
   height: 128px;
   margin: 26px 0 8px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+  /* A long fade at both ends. At 14% the fade was too short and too late: a
+     frame sitting at the edge of a 390px screen was still near-opaque when the
+     container clipped it, so it read as a photograph chopped in half rather
+     than as a reel continuing off-screen. It now starts fading immediately and
+     is gone by the edge. */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
 }
 
 .psq__strip-track {
@@ -597,8 +642,8 @@
   height: 150px;
   margin: 30px 0 26px;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
-          mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 28%, #000 72%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 28%, #000 72%, transparent);
 }
 
 .psq__reel-track {
