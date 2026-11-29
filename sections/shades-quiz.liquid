@@ -362,7 +362,7 @@
                 sizes="100vw"
                 alt="{{ s.hero.alt | default: '' | escape }}"
                 width="{{ s.hero.width }}" height="{{ s.hero.height }}"
-                style="object-position: center {{ s.hero_focus | default: 35 }}%"
+                style="object-position: center {{ s.hero_focus | default: 34 }}%"
                 loading="eager" fetchpriority="high" decoding="async">
             </div>
           {%- endif -%}
@@ -842,7 +842,7 @@
       "step": 2,
       "unit": "%",
       "label": "Hero focal point",
-      "default": 35,
+      "default": 34,
       "info": "How far down the photograph the band is cut. The band is wide and shallow, so this decides what survives the crop: lower lands on the eyes of a head-and-shoulders frame, higher moves down the body. 35% keeps whole heads in a standing lineup."
     },
     {

@@ -542,7 +542,7 @@
   object-fit: cover;
   /* Overridden per-image by the hero_focus setting; this is only the fallback
      for a hero chosen without one. */
-  object-position: center 35%;
+  object-position: center 34%;
   animation: psq-hero-in 1.1s var(--psq-ease) both;
 }
 
