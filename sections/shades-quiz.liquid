@@ -306,11 +306,12 @@
     three sunglasses do — but only if the image is good, so this stays a
     choice rather than a hard swap.
   {%- endcomment -%}
-  {%- if s.vibe_max != blank %}data-vibe-max="{{ s.vibe_max | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_finance != blank %}data-vibe-finance="{{ s.vibe_finance | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_explorer != blank %}data-vibe-explorer="{{ s.vibe_explorer | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_afterdark != blank %}data-vibe-afterdark="{{ s.vibe_afterdark | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_archive != blank %}data-vibe-archive="{{ s.vibe_archive | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_oldmoney != blank %}data-vibe-oldmoney="{{ s.vibe_oldmoney | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_anarchist != blank %}data-vibe-anarchist="{{ s.vibe_anarchist | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_supermodel != blank %}data-vibe-supermodel="{{ s.vibe_supermodel | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_tyrant != blank %}data-vibe-tyrant="{{ s.vibe_tyrant | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_eurosummer != blank %}data-vibe-eurosummer="{{ s.vibe_eurosummer | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_maximalist != blank %}data-vibe-maximalist="{{ s.vibe_maximalist | image_url: width: 900 }}"{% endif %}
   {% if s.fallback_collection != blank %}data-fallback="{{ s.fallback_collection.url }}"{% endif %}
 >
   <div class="psq__inner">
@@ -354,8 +355,8 @@
             </div>
           {%- endif -%}
           <p class="psq__wordmark">{{ s.eyebrow | default: 'The fitting room' }}</p>
-          <h2 class="psq__intro-title">{{ s.heading | default: 'Find the frames that <em>fit your face</em>.' }}</h2>
-          <p class="psq__intro-body">{{ s.intro | default: 'Five questions, mostly spent looking at sunglasses. We read your face and what you actually like — then pull the ten that match.' }}</p>
+          <h2 class="psq__intro-title">{{ s.heading | default: 'Six questions. Then we tell you <em>who you are</em>.' }}</h2>
+          <p class="psq__intro-body">{{ s.intro | default: 'A minute, mostly spent looking at sunglasses. We read your face, your size and your taste — then hand you ten frames and a name you did not ask for.' }}</p>
 
           {%- comment -%} A slow reel of real frames, idling. The design's opening image. {%- endcomment -%}
           <div class="psq__strip" data-psq-strip aria-hidden="true">
@@ -366,11 +367,11 @@
             Counted by JS from the same index the recommendations come out of,
             so it cannot drift away from the truth. Hidden until it is real.
           {%- endcomment -%}
-          <p class="psq__stat" data-psq-stat data-template="{{ s.intro_stat | default: 'Fitting from [count] frames in stock today.' | escape }}" hidden></p>
+          <p class="psq__stat" data-psq-stat data-template="{{ s.intro_stat | default: '[count] frames in stock. Not all of them are for you.' | escape }}" hidden></p>
 
           <button type="button" class="psq__cta" data-psq-start>{{ s.start_label | default: 'Begin' }}</button>
           <p data-psq-resume hidden>
-            <button type="button" class="psq__text-link" data-psq-restore>{{ s.resume_label | default: 'Show my last result' }}</button>
+            <button type="button" class="psq__text-link" data-psq-restore>{{ s.resume_label | default: 'Show me what I got last time' }}</button>
           </p>
         </article>
 
@@ -395,7 +396,7 @@
         {%- endcomment -%}
         {%- comment -%} ------------------------------------------- the lead ask {%- endcomment -%}
         <article class="psq__screen psq__screen--lead" data-screen="lead" hidden>
-          <h2 class="psq__q">{{ s.lead_heading | default: 'Where should we <em>send it</em>?' }}</h2>
+          <h2 class="psq__q">{{ s.lead_heading | default: 'Where do we <em>send it</em>?' }}</h2>
           <p class="psq__sub">{{ s.lead_body | default: 'Your match on WhatsApp, so you still have it when you’re ready.' }}</p>
 
           <div class="psq__field">
@@ -432,8 +433,8 @@
           stops — no click, nothing held back.
         {%- endcomment -%}
         <article class="psq__screen psq__screen--result" data-screen="result" hidden>
-          <h2 class="psq__q" data-psq-reveal-q tabindex="-1">{{ s.reveal_heading | default: 'Reading your <em>fit</em>…' }}</h2>
-          <p class="psq__sub" data-psq-reveal-sub>{{ s.reveal_body | default: 'Face, size, and the look you picked.' }}</p>
+          <h2 class="psq__q" data-psq-reveal-q tabindex="-1">{{ s.reveal_heading | default: 'Working out <em>who you are</em>…' }}</h2>
+          <p class="psq__sub" data-psq-reveal-sub>{{ s.reveal_body | default: 'Face, size, and the villain you picked.' }}</p>
 
           <div class="psq__reel" data-psq-reel aria-hidden="true">
             <div class="psq__reel-track" data-psq-reel-track></div>
@@ -452,11 +453,11 @@
             <p class="psq__empty" data-psq-empty hidden></p>
 
             <div class="psq__row">
-              <button type="button" class="psq__text-link" data-psq-retake>{{ s.retake_label | default: 'Take it again' }}</button>
+              <button type="button" class="psq__text-link" data-psq-retake>{{ s.retake_label | default: 'Do it again' }}</button>
               {%- if s.fallback_collection != blank -%}
-                <a class="psq__text-link" href="{{ s.fallback_collection.url }}">{{ s.browse_label | default: 'Explore the full collection' }}</a>
+                <a class="psq__text-link" href="{{ s.fallback_collection.url }}">{{ s.browse_label | default: 'See everything' }}</a>
               {%- endif -%}
-              <button type="button" class="psq__text-link" data-psq-share>{{ s.share_label | default: 'Copy my result' }}</button>
+              <button type="button" class="psq__text-link" data-psq-share>{{ s.share_label | default: 'Copy my verdict' }}</button>
             </div>
           </div>
         </article>
@@ -493,26 +494,26 @@
       "type": "inline_richtext",
       "id": "heading",
       "label": "Heading",
-      "default": "Find the frames that <em>fit your face</em>."
+      "default": "Six questions. Then we tell you <em>who you are</em>."
     },
     {
       "type": "textarea",
       "id": "intro",
       "label": "Intro",
-      "default": "Five questions, mostly spent looking at sunglasses. We read your face and what you actually like — then pull the ten that match."
+      "default": "A minute, mostly spent looking at sunglasses. We read your face, your size and your taste — then hand you ten frames and a name you did not ask for."
     },
     {
       "type": "text",
       "id": "browse_label",
       "label": "Browse-everything link",
-      "default": "Explore the full collection",
+      "default": "See everything",
       "info": "Shown on the result next to Take it again. Needs a fallback collection set below."
     },
     {
       "type": "text",
       "id": "intro_stat",
       "label": "Intro stat line",
-      "default": "Fitting from [count] frames in stock today.",
+      "default": "[count] frames in stock. Not all of them are for you.",
       "info": "[count] is replaced with the number of distinct frames currently in stock. Leave the placeholder in, or clear the field to hide the line."
     },
     {
@@ -531,32 +532,32 @@
       "type": "text",
       "id": "retake_label",
       "label": "Retake button",
-      "default": "Retake the fitting"
+      "default": "Do it again"
     },
     {
       "type": "text",
       "id": "share_label",
       "label": "Share button",
-      "default": "Copy my result"
+      "default": "Copy my verdict"
     },
     {
       "type": "text",
       "id": "resume_label",
       "label": "Resume link",
-      "default": "Show my last result"
+      "default": "Show me what I got last time"
     },
     {
       "type": "inline_richtext",
       "id": "reveal_heading",
       "label": "Reveal heading",
-      "default": "Reading your <em>fit</em>\u2026",
+      "default": "Working out <em>who you are</em>\u2026",
       "info": "Shown while the reel spins, before the frame type is named."
     },
     {
       "type": "text",
       "id": "reveal_body",
       "label": "Reveal sub-line",
-      "default": "Face, size, and the look you picked."
+      "default": "Face, size, and the villain you picked."
     },
     {
       "type": "header",
@@ -592,7 +593,7 @@
       "type": "text",
       "id": "lead_heading",
       "label": "Heading",
-      "default": "Where should we <em>send it</em>?"
+      "default": "Where do we <em>send it</em>?"
     },
     {
       "type": "textarea",
@@ -838,13 +839,14 @@
     },
     {
       "type": "paragraph",
-      "content": "One image per aesthetic on the \u201cwhich of these is you\u201d question. Any left empty fall back to a collage of three in-stock frames from that aesthetic. Wide crops work best \u2014 roughly 21:9."
+      "content": "One image per character on the \u201cpick your villain\u201d question. Any left empty fall back to a collage of three in-stock frames from that shelf. A head-and-shoulders crop reads best; the tile is a wide, shallow band."
     },
-    { "type": "image_picker", "id": "vibe_max",       "label": "Maximalist" },
-    { "type": "image_picker", "id": "vibe_finance",   "label": "High Finance" },
-    { "type": "image_picker", "id": "vibe_explorer",  "label": "Explorer" },
-    { "type": "image_picker", "id": "vibe_afterdark", "label": "After Dark" },
-    { "type": "image_picker", "id": "vibe_archive",   "label": "The Archive" },
+    { "type": "image_picker", "id": "vibe_oldmoney",   "label": "The Old Money Mafia" },
+    { "type": "image_picker", "id": "vibe_anarchist",  "label": "The Private School Anarchist" },
+    { "type": "image_picker", "id": "vibe_supermodel", "label": "The Retired Supermodel" },
+    { "type": "image_picker", "id": "vibe_tyrant",     "label": "The Techno Tyrant" },
+    { "type": "image_picker", "id": "vibe_eurosummer", "label": "The Euro Summer Enthusiast" },
+    { "type": "image_picker", "id": "vibe_maximalist", "label": "The Maximalist" },
     {
       "type": "header",
       "content": "Extra collections to read from"

@@ -364,9 +364,10 @@
  * aesthetic, so the choice can be made by looking; the label is there for
  * anyone who wants it.
  *
- * Two columns at every width, with the fifth option spanning the row — five
- * into two leaves one over, and a lone half-width tile at the bottom looks
- * like a mistake where a full-width one looks like punctuation.
+ * Two columns at every width. There are six characters now, which divides
+ * evenly, so the full-width last tile that used to mop up the odd fifth is
+ * gone — a three-by-two grid of faces reads as a cast list, which is what it
+ * is.
  */
 
 .psq__opts.is-collaged {
@@ -382,7 +383,6 @@
   overflow: hidden;
 }
 
-.psq__opts.is-collaged .psq__opt:last-child { grid-column: 1 / -1; }
 .psq__opts.is-collaged .psq__opt-s { display: none; }
 .psq__opts.is-collaged .psq__opt-l { font-size: 13.5px; }
 
@@ -400,7 +400,6 @@
   background: #faf8f5;
 }
 
-.psq__opt:last-child .psq__tile { height: 76px; }
 
 /* A vibe board fills its tile edge to edge. No multiply here: these are
    full-bleed photographs, not cut-outs on a white plate, so blending them
@@ -415,7 +414,7 @@
   /* These are portrait editorial frames cropped into a 2.3:1 band. Centred,
      the band lands on the waist; the faces and the eyewear are in the upper
      third, so the crop is biased up. */
-  object-position: center 28%;
+  object-position: center 22%;
   animation: psq-pop 0.5s var(--psq-ease) both;
   animation-delay: calc(var(--i, 0) * 50ms + 120ms);
   transition: transform 0.6s var(--psq-ease);
@@ -442,12 +441,6 @@
 .psq__tile-cell:nth-child(2) { left: 27%; top: 47%; --rot: 3deg; }
 .psq__tile-cell:nth-child(3) { left: 52%; top: 9%;  --rot: -2deg; }
 
-/* The fifth option spans both columns, so its frames are narrower and the
-   pile spreads out instead of stacking. */
-.psq__opt:last-child .psq__tile-cell { width: 24%; height: 56%; }
-.psq__opt:last-child .psq__tile-cell:nth-child(1) { left: 13%; top: 8%; }
-.psq__opt:last-child .psq__tile-cell:nth-child(2) { left: 38%; top: 32%; }
-.psq__opt:last-child .psq__tile-cell:nth-child(3) { left: 63%; top: 6%; }
 
 /* `cover`, not `contain`. Every shot is a square photo with the frame as a
    thin band across the middle, so `contain` sizes to the square's white
@@ -953,7 +946,6 @@
 
   .psq__opts.is-collaged { gap: 8px; }
   .psq__tile { height: 74px; margin-bottom: 8px; }
-  .psq__opt:last-child .psq__tile { height: 66px; }
 
   /* The intro is the one screen that should fill the phone, because there is
      nothing under it to scroll to. */

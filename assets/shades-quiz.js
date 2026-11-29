@@ -42,40 +42,44 @@
      averaged across everyone. */
   var PERSONAS = [
     {
-      v: 'max', lead: 'ovsz',
-      l: 'Maximalist',
-      s: 'Big frames, loud colour, seen from across the room',
-      score: { ovsz: 10, cate: 4, tech: 3, small: -2 }
-    },
-    {
-      v: 'finance', lead: 'luxe',
-      l: 'High Finance',
-      s: 'Quiet money. The good acetate, the colours that never date',
+      v: 'oldmoney', lead: 'luxe',
+      l: 'The Old Money Mafia',
+      s: 'Gold legs, no logo. Nothing you own has a year',
       score: { luxe: 10, rect: 3, round: 2 }
     },
     {
-      v: 'explorer', lead: 'summer',
-      l: 'Explorer',
-      s: 'Holiday pairs — rimless, metal, built for glare and salt',
-      score: { summer: 10, riml: 5, oval: 2 }
+      v: 'anarchist', lead: 'vint',
+      l: 'The Private School Anarchist',
+      s: 'Y2K metal, archive tortoise. Dressed well, behaving badly',
+      score: { vint: 10, round: 2, cate: 2 }
     },
     {
-      v: 'afterdark', lead: 'tech',
-      /* "Party people" in the brief. Named for the hour rather than the
-         activity, because the frames read the same at a rave, a set and a
-         night out, and nobody describes themselves as a party person. */
-      l: 'After Dark',
-      s: 'Futuristic wraps and chrome, for rooms with no daylight',
+      /* Slim oval is the shelf here, not Vintage. "Effortlessly cool" in the
+         brief means 90s model-off-duty — thin, low, unbothered — and that is
+         the Oval collection, which no persona pointed at before. It also
+         stops this one colliding with the Anarchist, which owns Vintage. */
+      v: 'supermodel', lead: 'oval',
+      l: 'The Retired Supermodel',
+      s: 'Thin, low, 90s. Looks like you are not trying. You are',
+      score: { oval: 10, riml: 3, cate: 2 }
+    },
+    {
+      v: 'tyrant', lead: 'tech',
+      l: 'The Techno Tyrant',
+      s: 'Shields, chrome, wraps. Daylight is for other people',
       score: { tech: 10, wrap: 5, ovsz: 2 }
     },
     {
-      /* Added to the brief's four. Vintage is the biggest aesthetic shelf in
-         the store — 57 lines in stock against Daily Luxe's five — and without
-         a persona pointing at it most of the catalogue is unreachable. */
-      v: 'archive', lead: 'vint',
-      l: 'The Archive',
-      s: '90s metal, tortoise, frames that already had a life',
-      score: { vint: 10, round: 2, cate: 2 }
+      v: 'eurosummer', lead: 'summer',
+      l: 'The Euro Summer Enthusiast',
+      s: 'Light tints and thin metal. Permanently one week from a boat',
+      score: { summer: 10, riml: 5, oval: 2 }
+    },
+    {
+      v: 'maximalist', lead: 'ovsz',
+      l: 'The Maximalist',
+      s: 'Enormous, coloured, unmissable. Subtlety is a different shop',
+      score: { ovsz: 10, cate: 4, tech: 3, small: -2 }
     }
   ];
 
@@ -166,12 +170,12 @@
          cannot outweigh a stated face match. So a frame the shop filed under
          the other gender alone is gated out in rank(); see genderExcluded. */
       id: 'gender',
-      q: 'Who are we fitting?',
-      hint: 'Pick “doesn’t matter” and the whole range is in play.',
+      q: 'Who is this <em>for</em>?',
+      hint: 'Pick “not relevant” and the whole room is in play.',
       options: [
-        { v: 'women', l: 'Women’s',            s: 'The women’s range',              score: { women: 6 } },
-        { v: 'men',   l: 'Men’s',              s: 'The men’s range',                score: { men: 6 } },
-        { v: 'any',   l: 'Doesn’t matter',     s: 'Unisex — fit and taste decide it', score: {} }
+        { v: 'women', l: 'Her',               s: 'The women’s range leads',              score: { women: 6 } },
+        { v: 'men',   l: 'Him',               s: 'The men’s range leads',                score: { men: 6 } },
+        { v: 'any',   l: 'Not relevant',      s: 'Taste decides. It usually does', score: {} }
       ],
       apply: function (a, v) { a.gender = v; }
     },
@@ -194,8 +198,8 @@
          collage is built at runtime from the live product index, so an option
          can never show a frame the shop cannot sell. */
       id: 'persona',
-      q: 'Which of these is <em>you</em>?',
-      hint: 'Go on the look, not the label. This decides the shelf the first four come from.',
+      q: 'Pick your <em>villain</em>.',
+      hint: 'Go on the picture, not the name. This decides where your first four come from.',
       figures: 'collage',
       options: PERSONAS.map(function (p) {
         return { v: p.v, l: p.l, s: p.s, score: p.score, shelf: p.lead };
@@ -216,13 +220,13 @@
          size that really meant a taste for big frames, and that is what the
          Maximalist persona is for. */
       id: 'size',
-      q: 'Your face — honestly?',
-      hint: 'Across the cheekbones, not up and down. Pick the one you would call yourself.',
+      q: 'Your face. <em>Honestly</em>.',
+      hint: 'Across the cheekbones, not top to bottom. No one is watching.',
       figures: 'size',
       options: [
-        { v: 'small',  l: 'Small',  s: 'Narrow across. Most frames swamp you.',  score: { small: 10, medium: 2, large: -6 } },
-        { v: 'medium', l: 'Medium', s: 'Standard. Most things sit right.',       score: { medium: 10, small: 2, large: 2 } },
-        { v: 'large',  l: 'Large',  s: 'Broad across. You need the width.',      score: { large: 10, medium: 2, small: -6 } }
+        { v: 'small',  l: 'Small',  s: 'Narrow. Most frames wear you',  score: { small: 10, medium: 2, large: -6 } },
+        { v: 'medium', l: 'Medium', s: 'Standard issue. Most things land',       score: { medium: 10, small: 2, large: 2 } },
+        { v: 'large',  l: 'Large',  s: 'Broad. You need the width and you know it',      score: { large: 10, medium: 2, small: -6 } }
       ],
       apply: function (a, v) { a.size = v; }
     },
@@ -238,13 +242,13 @@
          lean. At a tenth of the persona's weight it can colour a shelf without
          ever overturning it. */
       id: 'mood',
-      q: 'And today?',
-      hint: 'Same person, different day. This tilts the picks rather than changing the shelf.',
+      q: 'And <em>today</em>?',
+      hint: 'Same person, different day. This tilts the order, not the shelf.',
       options: [
-        { v: 'sharp', l: 'Sharp',    s: 'Dressed, considered, somewhere good',      score: { cate: 3, rect: 2, luxe: 2 } },
-        { v: 'quiet', l: 'Quiet',    s: 'Nothing shouting. Nothing to regret',      score: { luxe: 3, round: 2, vint: 2 } },
-        { v: 'loud',  l: 'Loud',     s: 'Out late, and happy to be looked at',      score: { tech: 3, ovsz: 3, wrap: 2 } },
-        { v: 'easy',  l: 'Easy',     s: 'Errands, sun, nothing to prove',           score: { summer: 3, riml: 2, oval: 2 } }
+        { v: 'sharp', l: 'Sharp',    s: 'Dressed. Expected somewhere good',        score: { cate: 3, rect: 2, luxe: 2 } },
+        { v: 'quiet', l: 'Quiet',    s: 'Nothing shouting. Nothing to apologise for', score: { luxe: 3, round: 2, vint: 2 } },
+        { v: 'loud',  l: 'Loud',     s: 'Out late and asking to be looked at',     score: { tech: 3, ovsz: 3, wrap: 2 } },
+        { v: 'easy',  l: 'Easy',     s: 'Errands, sun, nothing to prove to anyone', score: { summer: 3, riml: 2, oval: 2 } }
       ],
       apply: function (a, v) { a.mood = v; }
     },
@@ -265,7 +269,7 @@
          answer — only un-boosted — so the question degrades honestly while the
          data is still going in. */
       id: 'tint',
-      q: 'How dark do you like them?',
+      q: 'How much are you <em>hiding</em>?',
       hint: 'Only the frames we have a lens on record for will shift — the rest stay in the running.',
       when: function (a, opts) { return !!(opts && opts.askTint); },
       options: [
@@ -284,15 +288,15 @@
          silhouette has been abstract the whole way, and this is where it
          becomes their face. */
       id: 'face',
-      skip: 'I honestly can’t tell — ask me something else',
-      q: 'Last one — which of these is closest to your face?',
-      hint: 'Most people are between two. Go with the closer one.',
+      skip: 'No idea. Ask me something easier',
+      q: 'Last one. Which is <em>yours</em>?',
+      hint: 'Most people are between two. Pick the closer one and move on.',
       /* Shown as a short numbered method rather than a paragraph. The question
          is only hard because nobody has ever been told how to answer it. */
       guide: [
-        'Hair back, straight on to a mirror — or the selfie camera, not held above you.',
-        'Find the widest part: forehead, cheekbones or jaw.',
-        'Then ask whether the chin comes to a point or squares off.'
+        'Hair back. Straight at a mirror, or the front camera held level — not above you.',
+        'Find the widest part. Forehead, cheekbones or jaw.',
+        'Then decide whether the chin points or squares off.'
       ],
       options: [
         { v: 'oval',    l: 'Oval',    s: 'Longer than wide, tapering gently to the chin' },
@@ -306,8 +310,8 @@
     },
     {
       id: 'jaw',
-      q: 'Your jawline, honestly?',
-      hint: 'This tells us the same thing, from an easier angle.',
+      q: 'Fine. Your <em>jaw</em>, then.',
+      hint: 'Same answer, easier question.',
       when: function (a) { return !a.face && a.skippedFace === true; },
       options: [
         { v: 'soft',    l: 'Soft and curved',     s: 'No hard corners anywhere' },
@@ -335,32 +339,38 @@
      together from two halves, because "THE RAINMAKER. Quiet money. Out late."
      reads like a template and "THE RAINMAKER" with its own line does not. */
   var ARCHETYPES = {
-    'max:sharp':       { n: 'THE SPECTACLE',      d: 'Big frame, sharp edge. You dress for the room you are about to walk into.' },
-    'max:quiet':       { n: 'THE SLOW BURN',      d: 'Scale without noise. The frame is large; nothing else about you is.' },
-    'max:loud':        { n: 'THE HEADLINER',      d: 'You are the brightest thing in every photograph and that is the plan.' },
-    'max:easy':        { n: 'THE NATURAL',        d: 'Oversized, unbothered. It looks thrown on because you threw it on.' },
+    'oldmoney:sharp':    { n: 'THE CONSIGLIERE',   d: 'You do not raise your voice. You have never had to.' },
+    'oldmoney:quiet':    { n: 'THE TRUST',         d: 'Nothing you own announces itself. That is the announcement.' },
+    'oldmoney:loud':     { n: 'THE HEIR APPARENT', d: 'Old money, new habits. The gold is inherited; the hours are not.' },
+    'oldmoney:easy':     { n: 'THE LANDED GENTRY', d: 'Rich in a way that cannot be bothered. Nothing here is for you.' },
 
-    'finance:sharp':   { n: 'THE CLOSER',         d: 'Quiet money, sharpened. Nothing here is trying — it is just correct.' },
-    'finance:quiet':   { n: 'THE PRINCIPAL',      d: 'The most expensive-looking thing you own is a silhouette. No logo required.' },
-    'finance:loud':    { n: 'THE RAINMAKER',      d: 'Good taste with the volume up. You can afford to be noticed.' },
-    'finance:easy':    { n: 'THE SILENT PARTNER', d: 'Understated to the point of invisible, which is the whole trick.' },
+    'anarchist:sharp':   { n: 'THE PREFECT',       d: 'Immaculate uniform, zero compliance. You pass every inspection.' },
+    'anarchist:quiet':   { n: 'THE SCHOLARSHIP',   d: 'Sharper than the room and far too polite to mention it.' },
+    'anarchist:loud':    { n: 'THE EXPULSION',     d: 'Y2K metal and a reputation. Both of them earned.' },
+    'anarchist:easy':    { n: 'THE TRUANT',        d: 'Somewhere you should not be, dressed better than everyone there.' },
 
-    'explorer:sharp':  { n: 'THE NAVIGATOR',      d: 'Holiday frames with a plan. Metal, light, nothing that creaks in salt.' },
-    'explorer:quiet':  { n: 'THE DRIFTER',        d: 'Somewhere warm, nobody expecting you back. Rimless and almost weightless.' },
-    'explorer:loud':   { n: 'THE DEPARTURE',      d: 'Sun, colour, and no intention of blending in with the locals.' },
-    'explorer:easy':   { n: 'THE CASTAWAY',       d: 'Barefoot energy. The pair you lose and immediately buy again.' },
+    'supermodel:sharp':  { n: 'THE COMEBACK',      d: 'Thin frames, straight back. The industry calls; you let it ring.' },
+    'supermodel:quiet':  { n: 'THE OFF-DUTY',      d: 'No makeup, no effort, no notes. It is almost rude.' },
+    'supermodel:loud':   { n: 'THE RELAPSE',       d: 'Said one drink. Said it four hours ago. Still photographs well.' },
+    'supermodel:easy':   { n: 'THE EARLY RETIRE',  d: 'Peaked, left, and has never once looked back at it.' },
 
-    'afterdark:sharp': { n: 'THE OPERATOR',       d: 'Future-tense geometry, cut clean. You dress like the year after next.' },
-    'afterdark:quiet': { n: 'THE GHOST',          d: 'Dark, wrapped, unreadable. People remember the frame, not the face.' },
-    'afterdark:loud':  { n: 'THE RINGLEADER',     d: 'Chrome, shields, no daylight. You are the reason the room is loud.' },
-    'afterdark:easy':  { n: 'THE REGULAR',        d: 'You were there before it was busy and you will be there after.' },
+    'tyrant:sharp':      { n: 'THE ARCHITECT',     d: 'Chrome and a plan. Everyone else is working to your schedule.' },
+    'tyrant:quiet':      { n: 'THE OPERATOR',      d: 'You run the room from the edge of it, behind a shield.' },
+    'tyrant:loud':       { n: 'THE RINGLEADER',    d: 'Wraps, chrome, no daylight. You decide when it ends.' },
+    'tyrant:easy':       { n: 'THE DEFECTOR',      d: 'Dressed for the future, behaving like the weekend.' },
 
-    'archive:sharp':   { n: 'THE CURATOR',        d: 'You buy the archive piece and wear it better than it was worn first.' },
-    'archive:quiet':   { n: 'THE ARCHIVIST',      d: 'Tortoise, acetate, ninety-something. Nothing you own was made this year.' },
-    'archive:loud':    { n: 'THE BOOTLEG',        d: 'Retro turned up past where retro was ever meant to go.' },
-    'archive:easy':    { n: 'THE HEIRLOOM',       d: 'Worn in, handed down, a bit scratched. That is the point of it.' }
+    'eurosummer:sharp':  { n: 'THE SHIPPING MAGNATE', d: 'Linen pressed, light tint, somebody else driving the boat.' },
+    'eurosummer:quiet':  { n: 'THE SABBATICAL',    d: 'Gone for a while. Vague about when. Reachable by nobody.' },
+    'eurosummer:loud':   { n: 'THE AUGUST PROBLEM', d: 'The reason the terrace has a story about last summer.' },
+    'eurosummer:easy':   { n: 'THE LONG LUNCH',    d: 'Sat down at one. It is now dark. No regrets filed.' },
+
+    'maximalist:sharp':  { n: 'THE SPECTACLE',     d: 'Enormous and immaculate. You dress for the room you are entering.' },
+    'maximalist:quiet':  { n: 'THE SLOW BURN',     d: 'Scale without noise. The frame is loud; nothing else is.' },
+    'maximalist:loud':   { n: 'THE HEADLINER',     d: 'Brightest thing in every photograph, entirely on purpose.' },
+    'maximalist:easy':   { n: 'THE NATURAL',       d: 'Oversized, unbothered. It looks thrown on because it was.' }
   };
-  var DEFAULT_ARCHETYPE = { n: 'THE PURIST', d: 'Fit first, fashion second. We picked on shape alone.' };
+
+  var DEFAULT_ARCHETYPE = { n: 'THE PURIST', d: 'No taste declared, so we went on bone structure alone. Ruthless, but fair.' };
 
   /* ------------------------------------------------------ title -> traits */
 
@@ -776,8 +786,9 @@
 
   /* How the shelf reads back to the customer, per shelf they could have named. */
   var SHELF_LABEL = {
-    ovsz: 'Maximalist', luxe: 'High Finance', summer: 'Explorer',
-    tech: 'After Dark', vint: 'The Archive'
+    luxe: 'The Old Money Mafia', vint: 'The Private School Anarchist',
+    oval: 'The Retired Supermodel', tech: 'The Techno Tyrant',
+    summer: 'The Euro Summer Enthusiast', ovsz: 'The Maximalist'
   };
 
   /* THE SHELF, IN TWO HALVES.
@@ -935,13 +946,14 @@
 
   var TRAIT_WORDS = {
     persona: {
-      max:       ['maximal', 'colour-forward'],
-      finance:   ['polished', 'timeless'],
-      explorer:  ['easy', 'sun-bleached'],
-      afterdark: ['futurist', 'after dark'],
-      archive:   ['archival', 'worn-in']
+      oldmoney:   ['inherited', 'unbothered'],
+      anarchist:  ['archival', 'badly behaved'],
+      supermodel: ['thin', 'off-duty'],
+      tyrant:     ['chromed', 'after dark'],
+      eurosummer: ['sun-bleached', 'seaworthy'],
+      maximalist: ['enormous', 'colour-forward']
     },
-    mood: { sharp: 'sharp', quiet: 'quiet', loud: 'bold', easy: 'unbothered' },
+    mood: { sharp: 'sharp', quiet: 'quiet', loud: 'loud', easy: 'unbothered' },
     size: { small: 'narrow fit', medium: 'true fit', large: 'wide fit' }
   };
 
@@ -1522,7 +1534,7 @@
     var arch = archetypeFor(a);
     var face = a.face || 'oval';
 
-    this.el.revealQ.innerHTML = emph('Your frame type is');
+    this.el.revealQ.innerHTML = emph('You are');
     this.el.revealSub.textContent = '';
     this.el.archetype.textContent = arch.n;
     this.el.archetypeSub.textContent = arch.d;
@@ -1541,7 +1553,7 @@
     if (a.face && !a.faceInferred) sure++;
     if (a.persona) sure++;
     if (a.size) sure++;
-    this.el.match.textContent = sure >= 3 ? 'Strong match' : 'Good match';
+    this.el.match.textContent = sure >= 3 ? 'No notes' : 'Near enough';
 
     this.el.afterReel.hidden = false;
     this.el.archetype.focus && this.el.archetype.focus();
@@ -1644,7 +1656,7 @@
 
     if (this.el.dividerPrimary) {
       this.el.dividerPrimary.textContent = shelf.alternates.length
-        ? 'The four that fit you best'
+        ? 'The four that are yours'
         : 'Your shelf';
       this.el.dividerPrimary.hidden = !top.length;
     }
@@ -1654,8 +1666,8 @@
     var fb = this.root.dataset.fallback;
     if (!top.length) {
       this.el.empty.hidden = false;
-      this.el.empty.innerHTML = 'Nothing in stock matches that fitting exactly right now.' +
-        (fb ? ' <a href="' + fb + '">Browse the whole shelf</a> \u2014 or take it again.' : '');
+      this.el.empty.innerHTML = 'Nothing in stock is good enough for that combination right now.' +
+        (fb ? ' <a href="' + fb + '">See everything</a> \u2014 or do it again.' : '');
     } else {
       this.el.empty.hidden = true;
     }
@@ -1709,9 +1721,9 @@
     if (shelf.pure) {
       el.textContent = 'Same face, different mood';
     } else if (shelf.shelf) {
-      el.textContent = 'Next best on shape';
+      el.textContent = 'Next best on bone structure';
     } else {
-      el.textContent = 'One from each corner of the range';
+      el.textContent = 'One from every corner';
     }
     return el;
   };
