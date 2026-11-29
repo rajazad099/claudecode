@@ -79,23 +79,6 @@
     }
   ];
 
-  /* A drawn mark per persona, animated by the stylesheet. Each one behaves
-     the way its persona does rather than depicting anything: Maximalist pushes
-     outward, High Finance holds three steady rules, Explorer runs a sun up over
-     a horizon, After Dark strobes a grid, the Archive drifts scan lines. They
-     are inline SVG, so they inherit the theme's colour, stay sharp at any size
-     and cost nothing to load. */
-  var SIGNATURE = {
-    max:       '<g class="sig sig--max"><rect x="20" y="20" width="24" height="24"/>' +
-               '<rect x="12" y="12" width="40" height="40"/><rect x="4" y="4" width="56" height="56"/></g>',
-    finance:   '<g class="sig sig--finance"><path d="M8 22h48"/><path d="M8 32h48"/><path d="M8 42h48"/></g>',
-    explorer:  '<g class="sig sig--explorer"><path d="M6 42h52"/><circle cx="32" cy="42" r="13"/></g>',
-    afterdark: '<g class="sig sig--afterdark"><path d="M14 14v36"/><path d="M26 14v36"/>' +
-               '<path d="M38 14v36"/><path d="M50 14v36"/></g>',
-    archive:   '<g class="sig sig--archive"><path d="M8 18h48"/><path d="M8 26h48"/><path d="M8 34h48"/>' +
-               '<path d="M8 42h48"/><path d="M8 50h48"/></g>'
-  };
-  PERSONAS.forEach(function (p) { p.sig = SIGNATURE[p.v]; });
 
   /* Three faces at the widths the question is asking about, each wearing the
      same frame, so the choice is made by comparing pictures rather than by
@@ -193,22 +176,33 @@
       apply: function (a, v) { a.gender = v; }
     },
     {
-      /* The aesthetic. Built from PERSONAS above so the options, their scoring
-         and the shelf the result is drawn from can never drift apart.
+      /* The aesthetic — asked by showing, not by naming.
 
-         Each option is drawn, not photographed. Thumbnails of three frames per
-         persona were tried and looked like a contact sheet: five rows of tiny
-         product cut-outs, all of them roughly black, none of them legible at
-         that size, and the aesthetic — which is the actual question — buried
-         under them. Each persona now has a signature instead: a small animated
-         mark that behaves the way the persona does. Nothing to photograph,
-         nothing to go stale, and it reads at a glance. */
+         This was a list of five labelled options: Maximalist, High Finance,
+         The Archive and so on, each with a drawn mark beside it. It tested
+         badly for an obvious reason. Naming your own taste is a hard question.
+         Most people cannot do it, the ones who can are often wrong about it,
+         and anybody who does not recognise the word picks whichever label
+         sounds least embarrassing. The answer that came back was a label, and
+         labels are not what people buy.
+
+         So nothing is named any more. Five cards come up, each a loose collage
+         of four frames that are genuinely in stock from one aesthetic, and the
+         only thing asked is whether you would wear it. That is a half-second
+         judgement everyone can make accurately about a picture of sunglasses,
+         and five of them produce a weighted profile rather than one pick: the
+         winner names the shelf, the other yeses still push their own frames up,
+         and a no pushes them down. One tap became five, and five reactions are
+         worth more than one declaration.
+
+         The option list survives untouched, because rank() scores the winner
+         from it exactly as before. The deck is a way of filling it in. */
       id: 'persona',
-      q: 'Which one is you?',
-      hint: 'Go with your gut. This decides the shelf the first four come from.',
-      figures: 'persona',
+      type: 'swipe',
+      q: 'Go ahead, <em>swipe</em>.',
+      hint: 'Right if you’d wear it, left if you wouldn’t. No wrong answers.',
       options: PERSONAS.map(function (p) {
-        return { v: p.v, l: p.l, s: p.s, score: p.score, shelf: p.lead, sig: p.sig };
+        return { v: p.v, l: p.l, s: p.s, score: p.score, shelf: p.lead };
       }),
       apply: function (a, v) { a.persona = v; }
     },
@@ -649,6 +643,28 @@
       for (var k in sc) wanted[k] = (wanted[k] || 0) + sc[k];
     });
 
+    /* THE REST OF THE DECK.
+
+       `answers.persona` is the card they liked most, and the loop above has
+       already scored it in full. But they judged five cards, not one, and the
+       other four verdicts are real information: somebody who liked The Archive
+       most and also liked Explorer wants something different from somebody who
+       liked The Archive and rejected everything else.
+
+       So every other yes adds a third of a lead trait's weight and every no
+       takes a sixth of it away. Deliberately small — this nudges the order
+       within a shelf, it does not get to overrule the shelf itself, and a
+       clean sweep of noes must never be able to push a trait below the fit
+       gate on its own. */
+    if (answers.swipes) {
+      for (var sv in answers.swipes) {
+        if (sv === answers.persona) continue;
+        var sp = personaFor(sv);
+        if (!sp) continue;
+        wanted[sp.lead] = (wanted[sp.lead] || 0) + (answers.swipes[sv] > 0 ? 3 : -1.5);
+      }
+    }
+
     /* The shelf the customer asked for by name. It is the one trait allowed
        through the fit gate below, because an explicit request outranks a soft
        optical preference: someone who says "sport" and has a square face wants
@@ -920,7 +936,62 @@
     return best;
   }
 
-  /* ------------------------------------------------------------------ view */
+  /* ------------------------------------------------------------------ view
+   *
+   * PS-004 "PAPER". The interface was a dark full-bleed theatre with a drawn
+   * silhouette behind very large type. It was replaced wholesale, because it
+   * was arguing with the shop it lives in: projectshades.com is white, and
+   * every product photograph in the catalogue is already a cut-out on white.
+   * The quiz now works the way the catalogue does — things float on paper,
+   * type stays small and centred, and the frames do the talking.
+   *
+   * Three set pieces carry it:
+   *
+   *   the strip   a slow reel of real frames idling under the opening line
+   *   the deck    five unlabelled collages you swipe through
+   *   the reel    the same reel, spun fast and stopped on your match
+   *
+   * All three are built at runtime from the live product index, so the room
+   * is furnished with frames that are genuinely in stock this morning.
+   */
+
+  /* The only colour in the design, spent in one place: the five words under
+     your frame type. Picked to sit on white at 12.5px without vibrating. */
+  var TRAIT_HUES = ['#b4453a', '#1f5fa8', '#3f7d3a', '#7a4ba8', '#a8622a'];
+
+  var TRAIT_WORDS = {
+    persona: {
+      max:       ['maximal', 'colour-forward'],
+      finance:   ['polished', 'timeless'],
+      explorer:  ['easy', 'sun-bleached'],
+      afterdark: ['futurist', 'after dark'],
+      archive:   ['archival', 'worn-in']
+    },
+    mood: { sharp: 'sharp', quiet: 'quiet', loud: 'bold', easy: 'unbothered' },
+    size: { small: 'narrow fit', medium: 'true fit', large: 'wide fit' }
+  };
+
+  function traitsFor(a) {
+    var out = (TRAIT_WORDS.persona[a.persona] || []).slice(0);
+    if (TRAIT_WORDS.mood[a.mood]) out.push(TRAIT_WORDS.mood[a.mood]);
+    if (TRAIT_WORDS.size[a.size]) out.push(TRAIT_WORDS.size[a.size]);
+    if (a.face) out.push((FACE_LABEL[a.face] || a.face).toLowerCase());
+    return out.slice(0, 5);
+  }
+
+  /* Headings carry one italic serif word, written as <em> in the theme
+     settings. Questions come from this file, so they carry it as markup too —
+     and everything else that reaches innerHTML is escaped on the way in. */
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+
+  function emph(s) {
+    return esc(s).replace(/&lt;em&gt;/g, '<em>').replace(/&lt;\/em&gt;/g, '</em>');
+  }
+
+  /* --------------------------------------------------------------- the quiz */
 
   function Quiz(root) {
     this.root = root;
@@ -931,11 +1002,6 @@
     this.products = [];
     this.count = parseInt(root.dataset.results, 10) || 10;
     this.askTint = root.dataset.askTint === 'true';
-    /* The theatre is the question phase: full bleed, dark, the drawing behind
-       the type. The result leaves it — products need daylight and the theme's
-       own cards, and a shelf of ten on a black stage reads as a different
-       website. */
-    if (root.dataset.theatre !== 'false') root.classList.add('is-theatre');
     this.hideOOS = root.dataset.hideOos === 'true';
     this.persist = root.dataset.persist === 'true';
     this.themeCards = root.dataset.themeCards === 'true';
@@ -947,69 +1013,100 @@
     this.dialCode = root.dataset.dialCode || '+91';
     this.cardSection = root.dataset.cardSection || 'shades-quiz-card';
     this.key = 'psq:' + (root.dataset.uid || 'x');
-    this.reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     var tag = root.querySelector('[data-psq-products]');
     if (tag) { try { this.products = JSON.parse(tag.textContent) || []; } catch (e) { this.products = []; } }
 
+    var q = function (sel) { return root.querySelector(sel); };
     this.el = {
       screens: root.querySelectorAll('[data-screen]'),
-      rail: root.querySelector('[data-psq-rail]'),
-      step: root.querySelector('[data-psq-step]'),
-      total: root.querySelector('[data-psq-total]'),
-      question: root.querySelector('[data-psq-question]'),
-      hint: root.querySelector('[data-psq-hint]'),
-      options: root.querySelector('[data-psq-options]'),
-      back: root.querySelector('[data-psq-back]'),
-      skip: root.querySelector('[data-psq-skip]'),
-      alias: root.querySelector('[data-psq-alias]'),
-      verdict: root.querySelector('[data-psq-verdict]'),
-      spec: root.querySelector('[data-psq-spec]'),
-      grid: root.querySelector('[data-psq-grid]'),
-      empty: root.querySelector('[data-psq-empty]'),
-      resume: root.querySelector('[data-psq-resume]'),
-      phone: root.querySelector('[data-psq-phone]'),
-      consent: root.querySelector('[data-psq-consent]'),
-      phoneErr: root.querySelector('[data-psq-phone-error]'),
-      phoneSkip: root.querySelector('[data-psq-phone-skip]'),
-      caption: root.querySelector('[data-psq-caption]'),
-      stat: root.querySelector('[data-psq-stat]'),
-      guide: root.querySelector('[data-psq-guide]'),
-      roll: root.querySelector('[data-psq-roll]')
+      back: q('[data-psq-back]'),
+      question: q('[data-psq-question]'),
+      hint: q('[data-psq-hint]'),
+      thread: q('[data-psq-thread]'),
+      options: q('[data-psq-options]'),
+      skip: q('[data-psq-skip]'),
+      guide: q('[data-psq-guide]'),
+      guideToggle: q('[data-psq-guide-toggle]'),
+
+      deck: q('[data-psq-deck]'),
+      deckThread: q('[data-psq-deck-thread]'),
+
+      strip: q('[data-psq-strip-track]'),
+      ambient: q('[data-psq-ambient]'),
+      stat: q('[data-psq-stat]'),
+      resume: q('[data-psq-resume]'),
+
+      reel: q('[data-psq-reel-track]'),
+      afterReel: q('[data-psq-after-reel]'),
+      archetype: q('[data-psq-archetype]'),
+      archetypeSub: q('[data-psq-archetype-sub]'),
+      traits: q('[data-psq-traits]'),
+      match: q('[data-psq-match]'),
+      revealQ: q('[data-psq-reveal-q]'),
+      revealSub: q('[data-psq-reveal-sub]'),
+
+      phone: q('[data-psq-phone]'),
+      consent: q('[data-psq-consent]'),
+      phoneErr: q('[data-psq-phone-error]'),
+      phoneSkip: q('[data-psq-phone-skip]'),
+
+      alias: q('[data-psq-alias]'),
+      verdict: q('[data-psq-verdict]'),
+      resultTraits: q('[data-psq-result-traits]'),
+      dividerPrimary: q('[data-psq-divider-primary]'),
+      grid: q('[data-psq-grid]'),
+      empty: q('[data-psq-empty]')
     };
 
     this.bind();
     this.stat();
-    this.setFace(null);
-    this.setFrame('rect');
+    this.furnish();
     this.offerResume();
   }
 
   Quiz.prototype.bind = function () {
     var self = this;
-    var start = this.root.querySelector('[data-psq-start]');
-    if (start) start.addEventListener('click', function () { self.start(); });
-    if (this.el.back) this.el.back.addEventListener('click', function () { self.back(); });
-    if (this.el.skip) this.el.skip.addEventListener('click', function () { self.answer(null); });
+    var on = function (sel, ev, fn) {
+      var n = self.root.querySelector(sel);
+      if (n) n.addEventListener(ev, fn);
+      return n;
+    };
 
-    var send = this.root.querySelector('[data-psq-phone-send]');
-    if (send) send.addEventListener('click', function () { self.submitPhone(); });
-    if (this.el.phoneSkip) this.el.phoneSkip.addEventListener('click', function () { self.finish(); });
+    on('[data-psq-start]', 'click', function () { self.start(); });
+    on('[data-psq-back]', 'click', function () { self.back(); });
+    on('[data-psq-skip]', 'click', function () { self.answer(null); });
+    on('[data-psq-reveal-go]', 'click', function () { self.askPhone(); });
+    on('[data-psq-phone-send]', 'click', function () { self.submitPhone(); });
+    on('[data-psq-phone-skip]', 'click', function () { self.finish(); });
+    on('[data-psq-retake]', 'click', function () { self.reset(); });
+    on('[data-psq-restore]', 'click', function () {
+      var saved = self.load();
+      if (saved) { self.answers = saved; self.finish(true); }
+    });
+    var share = on('[data-psq-share]', 'click', function () { self.share(share); });
+
+    if (this.el.guideToggle) {
+      this.el.guideToggle.addEventListener('click', function () {
+        var open = !self.el.guide.hidden;
+        self.el.guide.hidden = open;
+        self.el.guideToggle.textContent = open ? self.guideLabel : 'Hide';
+        self.el.guideToggle.setAttribute('aria-expanded', String(!open));
+      });
+    }
+
     if (this.el.phone) this.el.phone.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') { e.preventDefault(); self.submitPhone(); }
     });
 
-    var retake = this.root.querySelector('[data-psq-retake]');
-    if (retake) retake.addEventListener('click', function () { self.reset(); });
-    var share = this.root.querySelector('[data-psq-share]');
-    if (share) share.addEventListener('click', function () { self.share(share); });
-    var restore = this.root.querySelector('[data-psq-restore]');
-    if (restore) restore.addEventListener('click', function () {
-      var saved = self.load();
-      if (saved) { self.answers = saved; self.finish(true); }
+    /* The two taps under the deck, for anyone who would rather not drag. */
+    var swipes = this.root.querySelectorAll('[data-psq-swipe]');
+    Array.prototype.forEach.call(swipes, function (b) {
+      b.addEventListener('click', function () { self.commitSwipe(b.dataset.psqSwipe === 'yes' ? 1 : -1); });
     });
 
-    /* Arrow keys walk the options; Enter/Space picks. Standard radiogroup. */
+    /* Arrow keys walk the options; on the deck they are the swipe. */
     this.el.options.addEventListener('keydown', function (e) {
       var items = Array.prototype.slice.call(self.el.options.querySelectorAll('[role="radio"]'));
       var i = items.indexOf(document.activeElement);
@@ -1018,6 +1115,12 @@
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % items.length;
       if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + items.length) % items.length;
       if (next > -1) { e.preventDefault(); items[next].focus(); }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (!self.deckLive) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); self.commitSwipe(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); self.commitSwipe(-1); }
     });
   };
 
@@ -1028,26 +1131,20 @@
     }
   };
 
-  Quiz.prototype.opts = function () {
-    return { askTint: this.askTint };
-  };
+  Quiz.prototype.opts = function () { return { askTint: this.askTint }; };
 
   Quiz.prototype.plan = function () {
     var self = this;
     this.order = QUESTIONS.filter(function (q) {
-      /* A question the visitor has already been shown stays in the plan even if
-         its condition no longer holds — answering the jaw question sets the face,
-         which would otherwise drop the jaw question out from under the cursor and
-         skip whatever came next. Position is identity, not index. */
+      /* A question already shown stays in the plan even if its condition no
+         longer holds — answering the jaw question sets the face, which would
+         otherwise drop the jaw question out from under the cursor. Position is
+         identity, not index. */
       if (self.asked.indexOf(q.id) > -1) return true;
       return !q.when || q.when(self.answers, self.opts());
     });
   };
 
-  /* The intro claims a number, and the number is real: distinct frames, in
-     stock, that this quiz could actually put in front of someone today. Counted
-     from the same index the recommendations come out of, so it cannot drift
-     away from the truth the way a number typed into a theme setting would. */
   Quiz.prototype.stat = function () {
     if (!this.el.stat) return;
     var lines = Object.create(null), n = 0, i;
@@ -1064,20 +1161,122 @@
     this.el.stat.hidden = false;
   };
 
+  /* ------------------------------------------------------- picking frames */
+
+  /* One frame per line, in stock, best first. The deck, the strip, the reel
+     and the drifting cut-outs all draw from this, so none of them can show a
+     frame the shop cannot sell. */
+  Quiz.prototype.pool = function (trait, n) {
+    var lines = linesOf(this.products);
+    var seen = Object.create(null), out = [];
+    for (var i = 0; i < this.products.length; i++) {
+      var p = this.products[i];
+      if (!p.a || !p.i) continue;
+      var alias = parseTitle(p.t).alias.toUpperCase();
+      if (seen[alias]) continue;
+      if (trait) {
+        var t = read(p);
+        if (!t[trait]) continue;
+      }
+      seen[alias] = true;
+      out.push({ p: p, s: performance(lines[alias] || { iv: p.iv || 0, rc: 0, rt: 0 }) });
+    }
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, n || out.length).map(function (r) { return r.p; });
+  };
+
+  /* The box survives a broken image on purpose. The reel lands by arithmetic
+     — item n sits at n × pitch — so a box that removed itself when its photo
+     404'd would shift every box after it and stop the reel on the wrong frame.
+     The image goes; the hole it leaves stays exactly 120px wide. */
+  Quiz.prototype.shot = function (p, box) {
+    var span = document.createElement('span');
+    if (box) span.className = 'psq__box';
+    var img = document.createElement('img');
+    img.src = p.i;
+    img.alt = '';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', function () { img.remove(); });
+    span.appendChild(img);
+    return span;
+  };
+
+  /* --------------------------------------------- the strip and the margins */
+
+  Quiz.prototype.furnish = function () {
+    var frames = this.pool(null, 26);
+    if (!frames.length) return;
+    this.strip(frames);
+    this.ambient(frames);
+  };
+
+  /* The opening image: frames idling past under the headline, slowly, forever.
+     Duplicated once so the loop has something to scroll into. */
+  Quiz.prototype.strip = function (frames) {
+    if (!this.el.strip) return;
+    var set = frames.slice(0, 12), i;
+    for (i = 0; i < set.length * 2; i++) {
+      this.el.strip.appendChild(this.shot(set[i % set.length], true));
+    }
+    if (this.reduced) return;
+    var self = this, x = 0, last = 0;
+    var step = function (t) {
+      if (!self.root.isConnected) return;
+      if (last) {
+        x -= (t - last) * 0.022;
+        var half = self.el.strip.scrollWidth / 2;
+        if (half && -x >= half) x += half;
+        self.el.strip.style.transform = 'translate3d(' + x + 'px,0,0)';
+      }
+      last = t;
+      self.stripRAF = requestAnimationFrame(step);
+    };
+    this.stripRAF = requestAnimationFrame(step);
+  };
+
+  /* Cut-outs drifting in the white either side of the column. Desktop only —
+     the stylesheet hides the container below 1080px, so this costs nothing on a phone. */
+  Quiz.prototype.ambient = function (frames) {
+    if (!this.el.ambient) return;
+    /* Hand-placed so nothing lands behind the reading column: the column is
+       centred and at most 420px, so everything here stays outside 30%/70%. */
+    var spots = [
+      { l: '2%',  t: '12%', w: 150, o: 0.4,  d: 0 },
+      { l: '12%', t: '54%', w: 108, o: 0.3,  d: 2.5 },
+      { l: '4%',  t: '78%', w: 128, o: 0.26, d: 5 },
+      { r: '3%',  t: '18%', w: 140, o: 0.38, d: 1.2 },
+      { r: '11%', t: '58%', w: 112, o: 0.3,  d: 3.6 },
+      { r: '2%',  t: '82%', w: 132, o: 0.24, d: 6 }
+    ];
+    for (var i = 0; i < spots.length && i < frames.length; i++) {
+      var s = spots[i];
+      var d = document.createElement('div');
+      d.className = 'psq__drift';
+      d.style.cssText = 'width:' + s.w + 'px;top:' + s.t + ';' +
+        (s.l ? 'left:' + s.l + ';' : 'right:' + s.r + ';') +
+        '--o:' + s.o + ';animation-duration:14s;animation-delay:' + s.d + 's;' +
+        'animation-iteration-count:infinite;';
+      d.appendChild(this.shot(frames[i]));
+      this.el.ambient.appendChild(d);
+    }
+  };
+
+  /* -------------------------------------------------------------- the flow */
+
   Quiz.prototype.start = function () {
     this.answers = {};
     this.asked = [];
     this.phoneDone = false;
     this.at = 0;
+    this.root.classList.remove('is-result');
     this.plan();
-    this.root.classList.remove('is-result', 'is-lead');
-    this.clearReveal();
-    this.emit('start', {});
-    this.show('question');
     this.render();
+    this.emit('start', {});
   };
 
   Quiz.prototype.show = function (name) {
+    this.deckLive = (name === 'deck');
     Array.prototype.forEach.call(this.el.screens, function (s) {
       var on = s.dataset.screen === name;
       s.classList.toggle('is-active', on);
@@ -1085,17 +1284,28 @@
     });
   };
 
+  Quiz.prototype.progress = function (el) {
+    if (!el) return;
+    el.style.width = Math.round(100 * this.at / Math.max(this.order.length, 1)) + '%';
+  };
+
   Quiz.prototype.render = function () {
     var self = this;
     this.plan();
-    if (this.at >= this.order.length) return this.askPhone();
+    if (this.at >= this.order.length) return this.reveal();
 
     var q = this.order[this.at];
     if (this.asked.indexOf(q.id) === -1) this.asked.push(q.id);
-    this.el.step.textContent = String(this.at + 1).padStart(2, '0');
-    this.el.total.textContent = String(this.order.length).padStart(2, '0');
-    this.el.question.textContent = q.q;
+    this.el.back.hidden = this.at === 0;
+
+    if (q.type === 'swipe') return this.renderDeck(q);
+
+    this.show('question');
+    this.el.question.innerHTML = emph(q.q);
     this.el.hint.textContent = q.hint || '';
+    this.progress(this.el.thread);
+
+    /* The face-shape method, folded away so it never crowds the choices. */
     if (this.el.guide) {
       this.el.guide.innerHTML = '';
       if (q.guide) {
@@ -1105,85 +1315,252 @@
           self.el.guide.appendChild(li);
         });
       }
-      this.el.guide.hidden = !q.guide;
+      this.el.guide.hidden = true;
+      this.guideLabel = 'How do I tell?';
+      if (this.el.guideToggle) {
+        this.el.guideToggle.hidden = !q.guide;
+        this.el.guideToggle.textContent = this.guideLabel;
+        this.el.guideToggle.setAttribute('aria-expanded', 'false');
+      }
     }
-    this.el.back.hidden = this.at === 0;
+
     this.el.skip.hidden = !q.skip;
-    /* "Not sure — skip" is a dead end phrased as a shrug. The face question has
-       a real second route, so it says what that route is. */
     if (q.skip) this.el.skip.textContent = q.skip;
 
     this.el.options.innerHTML = '';
-    /* Six face outlines read as six outlines in a grid and as a wall of text in
-       a list. The question the quiz is built around gets the grid. */
-    this.el.options.className = 'psq__options' +
-      (q.id === 'face' ? ' is-figures' : '') +
-      (q.figures ? ' is-' + q.figures : '');
-    this.el.options.setAttribute('aria-label', q.q);
+    this.el.options.className = 'psq__opts' + (q.figures || q.id === 'face' ? ' is-figured' : '');
+    this.el.options.setAttribute('aria-label', String(q.q).replace(/<[^>]+>/g, ''));
+
     q.options.forEach(function (opt, i) {
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'psq__opt';
+      b.className = 'psq__opt' + (self.answers[q.id] === opt.v ? ' is-on' : '');
       b.setAttribute('role', 'radio');
       b.setAttribute('aria-checked', self.answers[q.id] === opt.v ? 'true' : 'false');
       b.tabIndex = i === 0 ? 0 : -1;
-      b.style.setProperty('--i', i);   /* staggers the entrance */
-      var art = '';
-      if (q.id === 'face') {
-        art = '<svg class="psq__opt-fig" viewBox="0 0 48 60" aria-hidden="true">' +
-              FACE_GLYPH[opt.v] + '</svg>';
-      } else if (q.figures === 'size') {
-        art = '<svg class="psq__opt-fig psq__opt-fig--size" viewBox="0 0 64 60" aria-hidden="true">' +
-              SIZE_GLYPH[opt.v] + '</svg>';
-      } else if (q.figures === 'persona') {
-        art = '<svg class="psq__opt-sig" viewBox="0 0 64 64" aria-hidden="true">' +
-              (opt.sig || '') + '</svg>';
+      b.style.setProperty('--i', i);
+
+      if (q.id === 'face' || q.figures === 'size') {
+        var fig = document.createElement('span');
+        fig.className = 'psq__fig';
+        fig.innerHTML = '<svg viewBox="' + (q.id === 'face' ? '0 0 48 60' : '0 0 64 60') + '" aria-hidden="true">' +
+          ((q.id === 'face' ? FACE_GLYPH : SIZE_GLYPH)[opt.v] || '') + '</svg>';
+        b.appendChild(fig);
       }
-      b.innerHTML = art +
-        '<span class="psq__opt-txt"><span class="psq__opt-l"></span>' +
-        '<span class="psq__opt-s"></span></span>';
-      b.querySelector('.psq__opt-l').textContent = opt.l;
-      b.querySelector('.psq__opt-s').textContent = opt.s || '';
+
+      var l = document.createElement('span');
+      l.className = 'psq__opt-l';
+      l.textContent = opt.l;
+      b.appendChild(l);
+
+      if (opt.s) {
+        var sm = document.createElement('span');
+        sm.className = 'psq__opt-s';
+        sm.textContent = opt.s;
+        b.appendChild(sm);
+      }
+
       b.addEventListener('click', function () { self.answer(opt.v); });
-      /* Preview the consequence on the stage before they commit. */
-      b.addEventListener('mouseenter', function () { self.preview(q, opt); });
-      b.addEventListener('focus', function () { self.preview(q, opt); });
       self.el.options.appendChild(b);
     });
 
-    this.rail();
     this.el.question.focus();
-    if (this.el.caption) this.el.caption.textContent = 'Step ' + (this.at + 1) + ' of ' + this.order.length;
   };
 
-  /* Hovering a face-shape option morphs the silhouette; hovering anything else
-     re-reads the frame. The stage answers before you click. */
-  Quiz.prototype.preview = function (q, opt) {
-    if (q.id === 'face') { this.setFace(opt.v); this.setFrame(frameFor({ face: opt.v }, null)); return; }
-    if (q.id === 'jaw') {
-      var f = { soft: 'round', sharp: 'square', pointed: 'heart', even: 'oval' }[opt.v];
-      this.setFace(f); this.setFrame(frameFor({ face: f }, null)); return;
+  /* --------------------------------------------------------------- the deck */
+
+  /* Five cards. Each is four frames from one aesthetic, arranged loosely by
+     the stylesheet — never a grid, because a grid of four product photos reads
+     as a search result and this has to read as a mood. */
+  Quiz.prototype.renderDeck = function (q) {
+    var self = this;
+    this.show('deck');
+    this.el.deck.innerHTML = '';
+    this.swipes = {};
+    this.deckAt = 0;
+
+    this.deckCards = q.options.map(function (opt) {
+      return { v: opt.v, frames: self.pool(opt.shelf, 4) };
+    }).filter(function (c) { return c.frames.length >= 2; });
+
+    /* If the catalogue cannot fill the deck — a tiny or mostly sold-out shop —
+       fall back to the question this replaced rather than showing two cards. */
+    if (this.deckCards.length < 3) {
+      var plain = Object.assign({}, q);
+      delete plain.type;
+      plain.q = 'Which one is you?';
+      plain.hint = 'Go with your gut. This decides the shelf the first four come from.';
+      this.order[this.at] = plain;
+      return this.render();
     }
-    var trial = Object.assign({}, this.answers);
-    trial[q.id] = opt.v;
-    var top = rank(this.products, trial, { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count });
-    this.setFrame(frameFor(trial, top));
+
+    /* Built back to front so the first card is the last one appended and sits
+       on top without any z-index bookkeeping. */
+    for (var i = this.deckCards.length - 1; i >= 0; i--) {
+      this.el.deck.appendChild(this.buildCard(this.deckCards[i], i));
+    }
+    this.layerDeck();
+    this.deckProgress();
   };
+
+  Quiz.prototype.buildCard = function (card, i) {
+    var el = document.createElement('div');
+    el.className = 'psq__card';
+    el.dataset.i = i;
+
+    var col = document.createElement('div');
+    col.className = 'psq__collage';
+    card.frames.forEach(function (p, n) {
+      var fig = document.createElement('figure');
+      fig.style.setProperty('--n', n);
+      var img = document.createElement('img');
+      img.src = p.i;
+      img.alt = '';
+      img.loading = n < 4 ? 'eager' : 'lazy';
+      img.decoding = 'async';
+      img.addEventListener('error', function () { fig.style.visibility = 'hidden'; });
+      fig.appendChild(img);
+      col.appendChild(fig);
+    });
+    el.appendChild(col);
+
+    el.insertAdjacentHTML('beforeend',
+      '<span class="psq__verdict-badge psq__verdict-badge--yes"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+      '<path d="M12 20s-7-4.6-7-9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 7 3.4c0 5-7 9.6-7 9.6Z"/></svg></span>' +
+      '<span class="psq__verdict-badge psq__verdict-badge--no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
+      '<path d="M6 6l12 12M18 6L6 18"/></svg></span>');
+
+    this.drag(el);
+    return el;
+  };
+
+  /* Depth in the stack, as a scale and an offset. Only the top card is
+     draggable; the two behind it are there to say how much is left. */
+  Quiz.prototype.layerDeck = function () {
+    var cards = this.el.deck.querySelectorAll('.psq__card');
+    var self = this;
+    Array.prototype.forEach.call(cards, function (el) {
+      var depth = parseInt(el.dataset.i, 10) - self.deckAt;
+      if (depth < 0) return;
+      el.style.setProperty('--dy', (depth * 9) + 'px');
+      el.style.setProperty('--sc', String(1 - depth * 0.04));
+      el.style.zIndex = String(50 - depth);
+      el.classList.toggle('is-top', depth === 0);
+      el.style.pointerEvents = depth === 0 ? 'auto' : 'none';
+      el.setAttribute('aria-hidden', depth === 0 ? 'false' : 'true');
+    });
+  };
+
+  Quiz.prototype.deckProgress = function () {
+    if (!this.el.deckThread) return;
+    var n = this.deckCards.length;
+    this.el.deckThread.style.width = Math.round(100 * this.deckAt / n) + '%';
+  };
+
+  /* Pointer events, so one code path covers mouse, pen and touch. The card
+     follows the finger and tips as it goes; the two badges read out the
+     verdict as it is being formed rather than after it lands. */
+  Quiz.prototype.drag = function (el) {
+    var self = this, startX = 0, startY = 0, dx = 0, dy = 0, live = false, id = null;
+    var yes = el.querySelector('.psq__verdict-badge--yes');
+    var no = el.querySelector('.psq__verdict-badge--no');
+
+    var paint = function () {
+      var tilt = dx / 18;
+      el.style.transform = 'translate3d(' + dx + 'px,' + (dy * 0.25) + 'px,0) rotate(' + tilt + 'deg)';
+      var t = Math.min(Math.abs(dx) / 90, 1);
+      yes.style.opacity = dx > 0 ? t : 0;
+      no.style.opacity = dx < 0 ? t : 0;
+    };
+
+    var release = function () {
+      if (!live) return;
+      live = false;
+      el.classList.remove('is-dragging');
+      try { el.releasePointerCapture(id); } catch (e) {}
+      if (Math.abs(dx) > 86) return self.commitSwipe(dx > 0 ? 1 : -1);
+      el.style.transform = '';
+      yes.style.opacity = 0;
+      no.style.opacity = 0;
+    };
+
+    el.addEventListener('pointerdown', function (e) {
+      if (!el.classList.contains('is-top')) return;
+      live = true; id = e.pointerId;
+      startX = e.clientX; startY = e.clientY; dx = 0; dy = 0;
+      el.classList.add('is-dragging');
+      try { el.setPointerCapture(id); } catch (err) {}
+    });
+
+    el.addEventListener('pointermove', function (e) {
+      if (!live) return;
+      dx = e.clientX - startX;
+      dy = e.clientY - startY;
+      paint();
+    });
+
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+  };
+
+  Quiz.prototype.commitSwipe = function (dir) {
+    var self = this;
+    if (!this.deckCards || this.deckAt >= this.deckCards.length) return;
+    var card = this.deckCards[this.deckAt];
+    this.swipes[card.v] = dir;
+
+    var el = this.el.deck.querySelector('.psq__card[data-i="' + this.deckAt + '"]');
+    if (el) {
+      el.classList.remove('is-dragging');
+      el.classList.add('is-gone');
+      el.style.transform = 'translate3d(' + (dir * 560) + 'px,40px,0) rotate(' + (dir * 24) + 'deg)';
+      var dead = el;
+      setTimeout(function () { dead.remove(); }, 460);
+    }
+
+    this.deckAt++;
+    this.layerDeck();
+    this.deckProgress();
+    this.emit('swipe', { aesthetic: card.v, liked: dir > 0 });
+
+    if (this.deckAt < this.deckCards.length) return;
+    setTimeout(function () { self.settleDeck(); }, self.reduced ? 0 : 340);
+  };
+
+  /* The five verdicts become one shelf. A yes outranks a no, ties go to the
+     deeper, better-reviewed aesthetic rather than to whichever came first,
+     and a clean sweep of noes still has to produce something — somebody who
+     rejects every card has told us about their taste in the negative, and the
+     least-rejected shelf is the honest reading of that. */
+  Quiz.prototype.settleDeck = function () {
+    var q = this.order[this.at];
+    var best = null, bestScore = -Infinity, self = this;
+    this.deckCards.forEach(function (c) {
+      var s = (self.swipes[c.v] || 0) * 100;
+      var frames = c.frames;
+      for (var i = 0; i < frames.length; i++) s += (frames[i].iv || 0) * 0.01 + (frames[i].rc || 0) * 0.1;
+      if (s > bestScore) { bestScore = s; best = c.v; }
+    });
+    this.answers.swipes = this.swipes;
+    this.answers.persona = best;
+    if (q && q.apply) q.apply(this.answers, best);
+    this.emit('answer', { question: 'persona', answer: best });
+    this.at++;
+    this.plan();
+    this.render();
+  };
+
+  /* ------------------------------------------------------------- answering */
 
   Quiz.prototype.answer = function (v) {
     var q = this.order[this.at];
     if (v === null) {
-      /* Skipping the face question is what unlocks the jaw question. */
       if (q.id === 'face') this.answers.skippedFace = true;
     } else {
       this.answers[q.id] = v;
       var opt = null;
       for (var i = 0; i < q.options.length; i++) if (q.options[i].v === v) opt = q.options[i];
       if (opt && q.apply) q.apply(this.answers, v);
-      /* Commit the same stage change the hover preview shows. On a mouse the
-         preview has already fired; on a touchscreen there is no hover at all,
-         and without this the stage would sit still for the whole quiz. */
-      if (opt) this.preview(q, opt);
       this.emit('answer', { question: q.id, answer: v });
     }
     this.at++;
@@ -1194,62 +1571,150 @@
   Quiz.prototype.back = function () {
     if (this.at === 0) return;
     this.at--;
-    /* Un-pin everything after the question we are returning to, so the path is
-       free to branch differently the second time through. */
     this.asked = this.asked.slice(0, this.at + 1);
     var q = this.order[this.at];
     if (q) {
       delete this.answers[q.id];
+      if (q.id === 'persona') delete this.answers.swipes;
       if (q.id === 'face') delete this.answers.skippedFace;
       if (q.id === 'jaw') { delete this.answers.face; delete this.answers.faceInferred; }
     }
     this.render();
   };
 
-  Quiz.prototype.rail = function () {
-    if (!this.el.rail) return;
-    var n = this.order.length, html = '';
-    for (var i = 0; i < n; i++) {
-      html += '<i class="psq__tick' + (i < this.at ? ' is-done' : (i === this.at ? ' is-now' : '')) + '"></i>';
+  /* --------------------------------------------------------------- the reel
+   *
+   * The reveal. Frames rush past, slow, and stop with the match in the middle.
+   *
+   * It replaces a line of text that counted down. A countdown is a promise
+   * that something is being worked out; this one shows the working — every
+   * frame in the blur is a real frame from the shop, and the one it stops on
+   * is the one you are about to be sold. Four seconds, skippable, and gone
+   * entirely for anyone who has asked for reduced motion.
+   */
+
+  var SPIN_MS = 2600;
+
+  Quiz.prototype.reveal = function () {
+    var self = this;
+    this.results = rank(this.products, this.answers,
+      { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count });
+    this.shelf = splitShelf(this.results, this.count, this.answers.persona, this.answers);
+    var top = this.shelf.primary.concat(this.shelf.alternates);
+
+    /* Nothing to spin to. Skip the theatre and go straight to the shelf, which
+       will say for itself that it came up empty. */
+    if (!top.length || !this.el.reel) return this.askPhone();
+
+    this.show('reveal');
+    this.el.back.hidden = true;
+    this.el.afterReel.hidden = true;
+    this.el.reel.innerHTML = '';
+    this.el.reel.style.transition = 'none';
+
+    /* A run of frames with the winner planted near the end. Drawn from the
+       customer's own results so the blur is already their shortlist. */
+    var winner = top[0].p;
+    var filler = this.pool(null, 40).filter(function (p) { return p.h !== winner.h; });
+    var strip = [], i;
+    for (i = 0; i < 11; i++) strip.push(filler[i % Math.max(filler.length, 1)] || winner);
+    strip.push(winner);
+    for (i = 0; i < 3; i++) strip.push(filler[(i + 11) % Math.max(filler.length, 1)] || winner);
+
+    var landAt = 11;
+    strip.forEach(function (p) { self.el.reel.appendChild(self.shot(p, true)); });
+
+    /* Fixed-width boxes, so where a frame sits is arithmetic rather than a
+       measurement that depends on images having loaded. */
+    var W = 120, GAP = 40, pitch = W + GAP;
+    var offset = function (n) { return -(n * pitch + W / 2); };
+
+    this.el.reel.style.transform = 'translate3d(' + offset(0) + 'px,0,0)';
+    var land = function () {
+      var hit = self.el.reel.children[landAt];
+      if (hit) hit.classList.add('is-landed');
+      self.name();
+    };
+
+    if (this.reduced) {
+      this.el.reel.style.transform = 'translate3d(' + offset(landAt) + 'px,0,0)';
+      return land();
     }
-    this.el.rail.innerHTML = html;
-  };
 
-  Quiz.prototype.setFace = function (shape) {
-    var faces = this.root.querySelectorAll('[data-face]');
-    Array.prototype.forEach.call(faces, function (f) {
-      f.classList.toggle('is-on', f.dataset.face === (shape || 'oval'));
+    /* Two frames, so the browser has the start position before the end one. */
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        self.el.reel.style.transition = 'transform ' + SPIN_MS + 'ms cubic-bezier(0.12, 0.72, 0.12, 1)';
+        self.el.reel.style.transform = 'translate3d(' + offset(landAt) + 'px,0,0)';
+      });
     });
-    this.root.classList.toggle('is-faceless', !shape);
+
+    clearTimeout(this.spinT);
+    this.spinT = setTimeout(land, SPIN_MS + 120);
+
+    /* Skippable, because a flourish you cannot skip stops being one the second
+       time you see it. */
+    var skip = function () {
+      if (self.el.afterReel.hidden === false) return;
+      clearTimeout(self.spinT);
+      self.el.reel.style.transition = 'transform 320ms var(--psq-ease, ease-out)';
+      self.el.reel.style.transform = 'translate3d(' + offset(landAt) + 'px,0,0)';
+      setTimeout(land, 330);
+      document.removeEventListener('pointerdown', skip);
+      document.removeEventListener('keydown', skip);
+    };
+    document.addEventListener('pointerdown', skip);
+    document.addEventListener('keydown', skip);
   };
 
-  Quiz.prototype.setFrame = function (frame) {
-    var frames = this.root.querySelectorAll('[data-frame]');
-    Array.prototype.forEach.call(frames, function (f) {
-      f.classList.toggle('is-on', f.dataset.frame === frame);
-    });
+  /* What the reel stopped on, named. */
+  Quiz.prototype.name = function () {
+    var a = this.answers;
+    var arch = archetypeFor(a);
+    var face = a.face || 'oval';
+
+    this.el.revealQ.innerHTML = emph('Your frame type is');
+    this.el.revealSub.textContent = '';
+    this.el.archetype.textContent = arch.n;
+    this.el.archetypeSub.textContent = arch.d;
+
+    this.el.traits.innerHTML = '';
+    traitsFor(a).forEach(function (w, i) {
+      var li = document.createElement('li');
+      li.style.setProperty('--t', TRAIT_HUES[i % TRAIT_HUES.length]);
+      li.textContent = w;
+      this.el.traits.appendChild(li);
+    }, this);
+
+    /* An honest confidence line rather than a decoration: "strong" only when
+       their own answers actually agreed with each other. */
+    var sure = 0;
+    if (a.face && !a.faceInferred) sure++;
+    if (a.swipes) {
+      var yes = 0;
+      for (var k in a.swipes) if (a.swipes[k] > 0) yes++;
+      if (yes >= 1 && yes <= 3) sure++;    /* decisive, not indiscriminate */
+    }
+    if (a.size) sure++;
+    this.el.match.textContent = sure >= 3 ? 'Strong match' : 'Good match';
+
+    this.el.afterReel.hidden = false;
+    this.el.archetype.focus && this.el.archetype.focus();
+    this.emit('reveal', { archetype: arch.n, face: face });
   };
 
-  /* The number is asked for after the fitting is done and before the shelf is
-     shown, which is the only moment it is worth anything to the customer: the
-     result is the thing being offered. It is never a wall — the answers are
-     already scored, so a failed or refused submission still shows the frames.
-     Anyone who has already given a number is not asked twice. */
+  /* ---------------------------------------------------------------- the ask */
+
   Quiz.prototype.askPhone = function () {
     if (!this.collectPhone || this.phoneDone || this.loadPhone()) return this.finish();
     this.show('lead');
-    this.root.classList.remove('is-result');
-    this.root.classList.add('is-lead');
+    this.el.back.hidden = true;
     if (this.el.phoneErr) { this.el.phoneErr.hidden = true; this.el.phoneErr.textContent = ''; }
     if (this.el.phoneSkip) this.el.phoneSkip.hidden = this.phoneRequired;
     if (this.el.phone) this.el.phone.focus();
-    if (this.el.caption) this.el.caption.textContent = 'Your fit is ready';
     this.emit('lead_shown', {});
   };
 
-  /* Digits only, 8 to 15 of them — enough to accept an Indian mobile typed with
-     or without its country code, and any international number, without
-     rejecting people over formatting they cannot see. */
   Quiz.prototype.cleanPhone = function (raw) {
     var digits = String(raw || '').replace(/\D+/g, '');
     if (digits.length < 8 || digits.length > 15) return null;
@@ -1275,18 +1740,22 @@
     this.emit('lead', { phone: number });
 
     /* Sent, not awaited. A slow or misconfigured endpoint must never stand
-       between the customer and the frames they just answered six questions for. */
+       between the customer and the frames they just answered six questions
+       for — and the five they swiped through. */
     try {
-      var results = rank(this.products, this.answers, { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count })
+      var results = (this.results || rank(this.products, this.answers,
+          { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count }))
         .slice(0, this.count).map(function (r) { return r.meta.alias; }).join(', ');
+      var liked = [];
+      for (var k in (this.answers.swipes || {})) if (this.answers.swipes[k] > 0) liked.push(k);
       var body = 'Fitting Room result — ' +
         'phone: ' + number +
         ' | face: ' + (this.answers.face || 'not given') +
-        ' | fit: ' + (this.answers.fit || '-') +
+        ' | size: ' + (this.answers.size || '-') +
         ' | styling: ' + (this.answers.gender || '-') +
         ' | aesthetic: ' + (this.answers.persona || '-') +
+        ' | also liked: ' + (liked.join('/') || 'none') +
         ' | mood: ' + (this.answers.mood || '-') +
-        ' | wear: ' + (this.answers.wear || '-') +
         ' | matched: ' + results;
 
       var fd = new FormData();
@@ -1309,35 +1778,34 @@
     try { return localStorage.getItem(this.key + ':phone'); } catch (e) { return null; }
   };
 
+  /* -------------------------------------------------------------- the shelf */
+
   Quiz.prototype.finish = function (restored) {
-    var self = this;
-    var results = rank(this.products, this.answers, { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count });
-    var shelf = splitShelf(results, this.count, this.answers.persona, this.answers);
+    var a = this.answers;
+    var results = this.results || rank(this.products, a,
+      { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count });
+    var shelf = this.shelf || splitShelf(results, this.count, a.persona, a);
     var top = shelf.primary.concat(shelf.alternates);
-    var face = this.answers.face || 'oval';
-    var arch = archetypeFor(this.answers, top);
+    var face = a.face || 'oval';
+    var arch = archetypeFor(a);
 
-    this.setFace(face);
-    this.setFrame(frameFor(this.answers, top));
-
-    this.el.alias.textContent = '[ ' + arch.n + ' ]';
+    this.el.alias.textContent = arch.n;
     this.el.verdict.textContent = arch.d + ' ' + (WHY[face] || '');
 
-    /* The read-out. Shows the customer we used their answers, and on what. */
-    var spec = [
-      ['Face', FACE_LABEL[face] + (this.answers.faceInferred ? ' (from your jawline)' : '')],
-      ['Width', { small: 'Narrower than standard', medium: 'Standard width',
-                  large: 'Wider than standard', statement: 'Statement width' }[this.answers.size] || 'Standard width'],
-      ['Frame', top.length ? (top[0].meta.desc || 'Best available fit') : '—'],
-      ['Style', (personaFor(this.answers.persona) || {}).l || '—'],
-      ['Mood', { sharp: 'Sharp', quiet: 'Quiet', loud: 'Loud', easy: 'Easy' }[this.answers.mood] || '—']
-    ];
-    this.el.spec.innerHTML = spec.map(function (r) {
-      return '<li><b>' + r[0] + '</b><span></span></li>';
-    }).join('');
-    Array.prototype.forEach.call(this.el.spec.querySelectorAll('li span'), function (s, i) {
-      s.textContent = spec[i][1];
-    });
+    this.el.resultTraits.innerHTML = '';
+    traitsFor(a).forEach(function (w, i) {
+      var li = document.createElement('li');
+      li.style.setProperty('--t', TRAIT_HUES[i % TRAIT_HUES.length]);
+      li.textContent = w;
+      this.el.resultTraits.appendChild(li);
+    }, this);
+
+    if (this.el.dividerPrimary) {
+      this.el.dividerPrimary.textContent = shelf.alternates.length
+        ? 'The four that fit you best'
+        : 'Your shelf';
+      this.el.dividerPrimary.hidden = !top.length;
+    }
 
     this.renderCards(shelf);
 
@@ -1345,17 +1813,14 @@
     if (!top.length) {
       this.el.empty.hidden = false;
       this.el.empty.innerHTML = 'Nothing in stock matches that fitting exactly right now.' +
-        (fb ? ' <a href="' + fb + '">Browse the whole shelf</a> — or retake it with a wider budget.' : '');
+        (fb ? ' <a href="' + fb + '">Browse the whole shelf</a> — or take it again.' : '');
     } else {
       this.el.empty.hidden = true;
     }
 
     this.show('result');
-    this.root.classList.remove('is-lead');
+    this.el.back.hidden = true;
     this.root.classList.add('is-result');
-    if (this.el.caption) this.el.caption.textContent = 'Your fit';
-    /* Restoring a saved result is not a reveal — they have seen it. */
-    if (restored) this.clearReveal(); else this.reveal();
     if (this.persist && !restored) this.save();
     this.emit('complete', {
       face: face, archetype: arch.n,
@@ -1363,107 +1828,9 @@
     });
   };
 
-  /* THE REVEAL.
-
-     Without this the last answer swaps straight to a wall of ten products, and
-     the one question the whole quiz was built around — face shape, asked last
-     precisely so it would land — lands on nothing.
-
-     So the result screen arrives in three beats rather than one: the drawn
-     frame lowers onto the silhouette that has been abstract the entire way, the
-     archetype name resolves, and only then does the shelf come in. It is about
-     a second in total, which is long enough to read as deliberate and short
-     enough that nobody waits.
-
-     It is skippable on any tap or key, because a beat you cannot skip stops
-     being a flourish the second time you see it. Users who ask for reduced
-     motion never see it at all — the stylesheet collapses every duration, and
-     the timer below is the only thing that still has to be short-circuited. */
-  var ROLL_MS   = 1500;   /* the drumroll, before anything is named */
-  var REVEAL_MS = 1100;   /* the staged arrival, after */
-
-  /* What the drumroll says it is doing. Each line is true — they are the four
-     things the engine actually does, in the order it does them — so the pause
-     is the work being shown rather than a spinner pretending. */
-  Quiz.prototype.rollLines = function () {
-    var a = this.answers;
-    var persona = (personaFor(a.persona) || {}).l || 'your taste';
-    var n = this.products.length;
-    return [
-      'Reading a ' + (FACE_LABEL[a.face] || 'your').toLowerCase() + ' face…',
-      'Ruling out the shapes that fight it…',
-      'Searching ' + n + ' frames for ' + persona + '…',
-      'Picking your ten.'
-    ];
-  };
-
-  Quiz.prototype.reveal = function () {
-    var self = this;
-    this.clearReveal();
-
-    var reduced = typeof matchMedia === 'function' &&
-                  matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      this.root.classList.remove('is-rolling', 'is-revealing');
-      if (this.el.roll) this.el.roll.textContent = '';
-      return;
-    }
-
-    /* Beat one: the drumroll. Nothing is named yet — not the archetype, not a
-       single frame — because a result you can already read is not a reveal. */
-    var lines = this.rollLines(), at = 0;
-    this.root.classList.add('is-rolling');
-    if (this.el.roll) this.el.roll.textContent = lines[0];
-    this.rollTimer = setInterval(function () {
-      at++;
-      if (at >= lines.length) return;
-      if (self.el.roll) {
-        self.el.roll.textContent = lines[at];
-        /* restart the fade on each line */
-        self.el.roll.classList.remove('is-in');
-        void self.el.roll.offsetWidth;
-        self.el.roll.classList.add('is-in');
-      }
-    }, ROLL_MS / lines.length);
-
-    /* Beat two: the frame lands, the name resolves, the shelf arrives. */
-    var settle = function () {
-      self.root.classList.remove('is-rolling');
-      self.root.classList.add('is-revealing');
-      self.revealTimer = setTimeout(done, REVEAL_MS);
-    };
-    var done = function () { self.clearReveal(); };
-
-    /* Any tap or key takes the whole thing away — a beat you cannot skip stops
-       being a flourish the second time you see it. */
-    this.skipReveal = function () { done(); };
-    document.addEventListener('keydown', this.skipReveal, true);
-    this.root.addEventListener('click', this.skipReveal, true);
-    this.rollTo = setTimeout(settle, ROLL_MS);
-  };
-
-  Quiz.prototype.clearReveal = function () {
-    clearInterval(this.rollTimer);
-    clearTimeout(this.rollTo);
-    clearTimeout(this.revealTimer);
-    this.root.classList.remove('is-rolling', 'is-revealing');
-    if (this.el.roll) this.el.roll.textContent = '';
-    if (this.skipReveal) {
-      document.removeEventListener('keydown', this.skipReveal, true);
-      this.root.removeEventListener('click', this.skipReveal, true);
-      this.skipReveal = null;
-    }
-  };
-
-  /* Results are rendered twice over: a built-in card goes in immediately so the
-     shelf is never empty, then the theme's own card-product markup replaces it
-     as it arrives. That way the recommendations are the same cards the
-     collection pages use — same badges, same price formatting, same sale
-     highlighting — without this file having to imitate any of it. */
   /* Every result link is tagged so Shopify attributes the click, and any order
      that follows, back to this quiz and to the exact answers that produced it.
-     That attribution is the whole learning loop: nothing here needs a tracker
-     of its own, and the shop's existing analytics already reports it. */
+     That attribution is the whole learning loop. */
   Quiz.prototype.tag = function (url) {
     var a = this.answers;
     var profile = [a.gender || 'any', a.face || 'na', a.size || 'na', a.persona || 'na', a.mood || 'na'].join('-');
@@ -1477,25 +1844,15 @@
      changed, because the whole point of the split is that the second half is
      not pretending to be the first. */
   Quiz.prototype.divider = function (shelf) {
-    var el = document.createElement('div');
+    var el = document.createElement('p');
     el.className = 'psq__divider';
-    var h = document.createElement('span');
-    h.className = 'psq__divider-h';
-    var p = document.createElement('span');
-    p.className = 'psq__divider-p';
-
     if (shelf.pure) {
-      h.textContent = 'Same face, different mood';
-      p.textContent = 'Not ' + SHELF_LABEL[shelf.shelf] + ' — but they fit you just as well, if you are open to it.';
+      el.textContent = 'Same face, different mood';
     } else if (shelf.shelf) {
-      h.textContent = 'Also worth trying';
-      p.textContent = 'The ' + SHELF_LABEL[shelf.shelf] + ' shelf is short in your fit, so these are the next best on shape.';
+      el.textContent = 'Next best on shape';
     } else {
-      h.textContent = 'A wider look';
-      p.textContent = 'One from each corner of the range — all of them cut for your face.';
+      el.textContent = 'One from each corner of the range';
     }
-    el.appendChild(h);
-    el.appendChild(p);
     return el;
   };
 
@@ -1507,22 +1864,11 @@
     top.forEach(function (r, i) {
       if (i === breakAt) self.el.grid.appendChild(self.divider(shelf));
       var slot = document.createElement('div');
-      slot.className = 'psq__slot';
+      slot.className = 'psq__card-mini';
       slot.style.setProperty('--i', i);
-
-      var body = document.createElement('div');
-      body.className = 'psq__slot-body';
-      body.appendChild(self.fallbackCard(r));
-      slot.appendChild(body);
-
-      if (i === 0) {
-        var flag = document.createElement('b');
-        flag.className = 'psq__flag';
-        flag.textContent = 'Best fit';
-        slot.appendChild(flag);
-      }
+      slot.appendChild(self.fallbackCard(r, i));
       self.el.grid.appendChild(slot);
-      if (self.themeCards) self.loadThemeCard(body, r);
+      if (self.themeCards) self.loadThemeCard(slot, r);
     });
   };
 
@@ -1543,7 +1889,6 @@
         var holder = document.createElement('div');
         holder.innerHTML = trimmed;
         if (!holder.querySelector('.card-product, .card')) return;
-        /* The theme card brings its own links; tag them too. */
         var links = holder.querySelectorAll('a[href]');
         for (var i = 0; i < links.length; i++) {
           links[i].setAttribute('href', self.tag(links[i].getAttribute('href')));
@@ -1554,12 +1899,10 @@
       .catch(function () { /* keep the fallback card */ });
   };
 
-  /* Used until the theme card lands, and permanently if it never does. Built
-     from the theme's own card tokens so the two are hard to tell apart. */
-  Quiz.prototype.fallbackCard = function (r) {
-    var p = r.p, m = r.meta;
+  /* Used until the theme card lands, and permanently if it never does. */
+  Quiz.prototype.fallbackCard = function (r, i) {
+    var p = r.p;
     var a = document.createElement('a');
-    a.className = 'psq__card';
     a.href = this.tag(p.u);
 
     var fig = document.createElement('figure');
@@ -1570,55 +1913,38 @@
       img.alt = p.ia || p.t;
       img.loading = 'lazy';
       img.decoding = 'async';
-      img.addEventListener('error', function () {
-        fig.classList.add('is-blank');
-        img.remove();
-      });
+      img.addEventListener('error', function () { img.remove(); });
       fig.appendChild(img);
-    } else {
-      fig.classList.add('is-blank');
     }
+    var rank = document.createElement('b');
+    rank.className = 'psq__rank';
+    rank.textContent = i === 0 ? 'BEST FIT' : String(i + 1).padStart(2, '0');
+    fig.appendChild(rank);
     a.appendChild(fig);
 
-    var body = document.createElement('div');
-    body.className = 'psq__meta';
-
     var h = document.createElement('h3');
-    h.className = 'psq__name';
+    h.className = 'psq__card-name';
     h.textContent = p.t;
-    body.appendChild(h);
+    a.appendChild(h);
 
     var pr = document.createElement('p');
-    pr.className = 'psq__price';
+    pr.className = 'psq__card-price';
     pr.textContent = p.pf;
-    if (p.cp) {
-      var was = document.createElement('s');
-      was.textContent = p.cp;
-      pr.appendChild(was);
-    }
-    body.appendChild(pr);
+    a.appendChild(pr);
 
-    if (r.ways > 1) {
+    if (r.ways > 1 || !p.a) {
       var w = document.createElement('p');
-      w.className = 'psq__ways';
-      w.textContent = r.ways + ' colourways';
-      body.appendChild(w);
+      w.className = 'psq__card-ways';
+      w.textContent = !p.a ? 'Sold out' : r.ways + ' colourways';
+      a.appendChild(w);
     }
-    if (!p.a) {
-      var oos = document.createElement('p');
-      oos.className = 'psq__ways';
-      oos.textContent = 'Sold out';
-      body.appendChild(oos);
-    }
-
-    a.appendChild(body);
     return a;
   };
 
   Quiz.prototype.share = function (btn) {
     var alias = this.el.alias.textContent;
     var names = Array.prototype.map.call(
-      this.el.grid.querySelectorAll('.psq__name, .card-product-title-h3'),
+      this.el.grid.querySelectorAll('.psq__card-name, .card-product-title-h3'),
       function (n) { return n.textContent.trim(); }
     ).join(', ');
     var text = 'My Project Shades fitting: ' + alias + ' — ' + names + ' — ' + location.href;
@@ -1647,11 +1973,12 @@
   };
   Quiz.prototype.reset = function () {
     try { localStorage.removeItem(this.key); } catch (e) {}
-    this.setFace(null);
-    this.root.classList.remove('is-result', 'is-lead');
+    this.results = null;
+    this.shelf = null;
+    this.root.classList.remove('is-result');
     this.show('intro');
+    this.el.back.hidden = true;
     if (this.el.resume) this.el.resume.hidden = true;
-    if (this.el.caption) this.el.caption.textContent = 'Your fit, so far';
   };
 
   /* ------------------------------------------------------------------ boot */
@@ -1680,6 +2007,7 @@
     module.exports = { FIT: FIT, QUESTIONS: QUESTIONS, WHY: WHY, ARCHETYPES: ARCHETYPES,
                        read: read, parseTitle: parseTitle, rank: rank,
                        splitShelf: splitShelf, SHELF_LABEL: SHELF_LABEL,
-                       archetypeFor: archetypeFor, frameFor: frameFor };
+                       archetypeFor: archetypeFor, frameFor: frameFor,
+                       traitsFor: traitsFor };
   }
 })();

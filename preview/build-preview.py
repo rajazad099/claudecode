@@ -132,6 +132,10 @@ def resolve(markup: str) -> str:
     # bare {{ s.key }}
     markup = re.sub(r"\{\{\s*s\.(\w+)\s*\}\}", lambda m: SETTINGS.get(m.group(1), ""), markup)
 
+    # Literal strings with filters, e.g. {{ 'Back' | escape }} — used for the
+    # aria-labels on the icon buttons, which have no theme setting behind them.
+    markup = re.sub(r"\{\{\s*'([^']*)'\s*(?:\|[^}]*?)?\}\}", lambda m: m.group(1), markup)
+
     markup = markup.replace("{{ uid }}", "preview")
     markup = markup.replace("{{ products_json }}", products)
     return markup
