@@ -306,12 +306,24 @@
     three sunglasses do — but only if the image is good, so this stays a
     choice rather than a hard swap.
   {%- endcomment -%}
-  {%- if s.vibe_oldmoney != blank %}data-vibe-oldmoney="{{ s.vibe_oldmoney | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_anarchist != blank %}data-vibe-anarchist="{{ s.vibe_anarchist | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_supermodel != blank %}data-vibe-supermodel="{{ s.vibe_supermodel | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_tyrant != blank %}data-vibe-tyrant="{{ s.vibe_tyrant | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_eurosummer != blank %}data-vibe-eurosummer="{{ s.vibe_eurosummer | image_url: width: 900 }}"{% endif %}
-  {%- if s.vibe_maximalist != blank %}data-vibe-maximalist="{{ s.vibe_maximalist | image_url: width: 900 }}"{% endif %}
+  {%- comment -%}
+    Two images per character, one each way. Which one shows is decided by the
+    first question; "not relevant" alternates them down the grid so the cast
+    is mixed rather than arbitrarily all one or the other. Either side can be
+    left empty and the other stands in for it.
+  {%- endcomment -%}
+  {%- if s.vibe_w_oldmoney != blank %}data-vibe-w-oldmoney="{{ s.vibe_w_oldmoney | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_oldmoney != blank %}data-vibe-m-oldmoney="{{ s.vibe_m_oldmoney | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_anarchist != blank %}data-vibe-w-anarchist="{{ s.vibe_w_anarchist | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_anarchist != blank %}data-vibe-m-anarchist="{{ s.vibe_m_anarchist | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_supermodel != blank %}data-vibe-w-supermodel="{{ s.vibe_w_supermodel | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_supermodel != blank %}data-vibe-m-supermodel="{{ s.vibe_m_supermodel | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_tyrant != blank %}data-vibe-w-tyrant="{{ s.vibe_w_tyrant | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_tyrant != blank %}data-vibe-m-tyrant="{{ s.vibe_m_tyrant | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_eurosummer != blank %}data-vibe-w-eurosummer="{{ s.vibe_w_eurosummer | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_eurosummer != blank %}data-vibe-m-eurosummer="{{ s.vibe_m_eurosummer | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_maximalist != blank %}data-vibe-w-maximalist="{{ s.vibe_w_maximalist | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_maximalist != blank %}data-vibe-m-maximalist="{{ s.vibe_m_maximalist | image_url: width: 900 }}"{% endif %}
   {% if s.fallback_collection != blank %}data-fallback="{{ s.fallback_collection.url }}"{% endif %}
 >
   <div class="psq__inner">
@@ -356,7 +368,7 @@
           {%- endif -%}
           <p class="psq__wordmark">{{ s.eyebrow | default: 'The fitting room' }}</p>
           <h2 class="psq__intro-title">{{ s.heading | default: 'Six questions. Then we tell you <em>who you are</em>.' }}</h2>
-          <p class="psq__intro-body">{{ s.intro | default: 'A minute, mostly spent looking at sunglasses. We read your face, your size and your taste — then hand you ten frames and a name you did not ask for.' }}</p>
+          <p class="psq__intro-body">{{ s.intro | default: 'A minute, mostly spent looking at sunglasses. We read your face, your size and your taste, then hand you ten frames and a name you did not ask for.' }}</p>
 
           {%- comment -%} A slow reel of real frames, idling. The design's opening image. {%- endcomment -%}
           <div class="psq__strip" data-psq-strip aria-hidden="true">
@@ -420,7 +432,7 @@
           <p class="psq__error" data-psq-phone-error hidden></p>
 
           <button type="button" class="psq__cta" data-psq-phone-send>{{ s.lead_cta | default: 'Show my match' }}</button>
-          <p><button type="button" class="psq__text-link" data-psq-phone-skip>{{ s.lead_skip | default: 'Skip — just show me' }}</button></p>
+          <p><button type="button" class="psq__text-link" data-psq-phone-skip>{{ s.lead_skip | default: 'Skip. Just show me' }}</button></p>
         </article>
 
         {%- comment -%}
@@ -500,7 +512,7 @@
       "type": "textarea",
       "id": "intro",
       "label": "Intro",
-      "default": "A minute, mostly spent looking at sunglasses. We read your face, your size and your taste — then hand you ten frames and a name you did not ask for."
+      "default": "A minute, mostly spent looking at sunglasses. We read your face, your size and your taste, then hand you ten frames and a name you did not ask for."
     },
     {
       "type": "text",
@@ -568,7 +580,7 @@
       "id": "collect_phone",
       "label": "Ask for a WhatsApp number before the result",
       "default": false,
-      "info": "Off for the pilot. The result is the thing the customer answered five questions for \u2014 putting a form in front of it costs completions. Turn on once the quiz has earned the ask."
+      "info": "Off for the pilot. The result is the thing the customer answered five questions for. A form in front of it costs completions. Turn on once the quiz has earned the ask."
     },
     {
       "type": "checkbox",
@@ -624,7 +636,7 @@
       "type": "text",
       "id": "lead_skip",
       "label": "Skip link",
-      "default": "Skip — just show me"
+      "default": "Skip. Just show me"
     },
     {
       "type": "text",
@@ -664,7 +676,7 @@
       "id": "ask_tint",
       "label": "Ask about lens tint",
       "default": false,
-      "info": "Adds a mild/strong lens question. Only worth switching on once enough products carry a Lens tint value — a frame with none is never excluded by the answer, so until then the question changes almost nothing."
+      "info": "Adds a mild/strong lens question. Only worth switching on once enough products carry a Lens tint value. A frame with none is never excluded by the answer, so until then the question changes almost nothing."
     },
     {
       "type": "checkbox",
@@ -743,7 +755,7 @@
     {
       "type": "header",
       "content": "Who it's for",
-      "info": "Used as a strong preference, never a hard filter — a frame in neither collection is still reachable."
+      "info": "Used as a strong preference, never a hard filter. A frame in neither collection is still reachable."
     },
     {
       "type": "collection",
@@ -839,21 +851,27 @@
     },
     {
       "type": "paragraph",
-      "content": "One image per character on the \u201cpick your villain\u201d question. Any left empty fall back to a collage of three in-stock frames from that shelf. A head-and-shoulders crop reads best; the tile is a wide, shallow band."
+      "content": "Two images per character, one each way, chosen by the answer to the first question. Leave one side empty and the other covers for it; leave both empty and that character falls back to a collage of three in-stock frames. A centred head-and-shoulders crop reads best, because the tile is a wide, shallow band."
     },
-    { "type": "image_picker", "id": "vibe_oldmoney",   "label": "The Old Money Mafia" },
-    { "type": "image_picker", "id": "vibe_anarchist",  "label": "The Private School Anarchist" },
-    { "type": "image_picker", "id": "vibe_supermodel", "label": "The Retired Supermodel" },
-    { "type": "image_picker", "id": "vibe_tyrant",     "label": "The Techno Tyrant" },
-    { "type": "image_picker", "id": "vibe_eurosummer", "label": "The Euro Summer Enthusiast" },
-    { "type": "image_picker", "id": "vibe_maximalist", "label": "The Maximalist" },
+    { "type": "image_picker", "id": "vibe_w_oldmoney",   "label": "Old Money Mafia, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_oldmoney",   "label": "Old Money Mafia, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_anarchist",  "label": "Private School Anarchist, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_anarchist",  "label": "Private School Anarchist, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_supermodel", "label": "Retired Supermodel, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_supermodel", "label": "Retired Supermodel, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_tyrant",     "label": "Techno Tyrant, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_tyrant",     "label": "Techno Tyrant, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_eurosummer", "label": "Euro Summer Enthusiast, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_eurosummer", "label": "Euro Summer Enthusiast, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_maximalist", "label": "The Maximalist, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_maximalist", "label": "The Maximalist, men\u2019s" },
     {
       "type": "header",
       "content": "Extra collections to read from"
     },
     {
       "type": "paragraph",
-      "content": "Liquid reads at most 50 products per collection, so the shape and size collections alone miss the newest stock. These add nothing to how a frame is scored \u2014 they only make sure it is seen. Point them at small or newest-first collections."
+      "content": "Liquid reads at most 50 products per collection, so the shape and size collections alone miss the newest stock. These add nothing to how a frame is scored. They only make sure it is seen. Point them at small or newest-first collections."
     },
     {
       "type": "collection",

@@ -602,10 +602,14 @@
           mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
 }
 
+/* Anchored at the centre, not the left edge. Starting at 0 put the first
+   frame hard against the mask's fade, which read as a photograph cut in half
+   rather than as a reel. The JavaScript offsets it by half a set so a frame
+   sits centred under the headline on the first paint. */
 .psq__strip-track {
   position: absolute;
   top: 0;
-  left: 0;
+  left: 50%;
   height: 100%;
   display: flex;
   align-items: center;

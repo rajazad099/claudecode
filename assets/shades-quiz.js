@@ -121,11 +121,11 @@
   /* Why each pairing works — shown on the result so the advice is legible,
      not oracular. */
   var WHY = {
-    oval:    'An oval face is the neutral one — it carries almost any frame. We leaned into shape rather than correction.',
+    oval:    'An oval face is the neutral one. It carries almost any frame, so we leaned into shape rather than correction.',
     round:   'Angles are what a round face is missing, so we pushed you toward straight brows and defined corners. They add the structure your face doesn’t.',
     square:  'A strong jaw is already doing the geometry. Curves soften it, which is why the round and rimless frames scored hardest for you.',
     heart:   'A wider brow and a narrower chin want weight taken off the top. Rimless and light metal frames do that without shrinking the frame.',
-    long:    'Depth is the trick on a longer face — tall lenses and wraps break the vertical and give the face width back.',
+    long:    'Depth is the trick on a longer face. Tall lenses and wraps break the vertical and give the face its width back.',
     diamond: 'Prominent cheekbones want a frame that lifts at the outer edge. Cat-eye and soft oval widen the brow line to match.'
   };
 
@@ -231,26 +231,58 @@
       apply: function (a, v) { a.size = v; }
     },
     {
-      /* The brief asked for chic / classy / rager / chill / timeless. Chic,
-         classy and timeless are three words for one axis — how dressed-up —
-         and offering all three makes the customer arbitrate between synonyms,
-         which is the fastest way to make a fun question feel like a form. Four
-         moods, each clearly a different day.
+      /* THE SPIRIT ANIMAL. Pure flavour, and that is the point.
 
-         Deliberately light. The persona picks the shelf; the mood only
-         re-weights inside it and decides which direction the six alternates
-         lean. At a tenth of the persona's weight it can colour a shelf without
-         ever overturning it. */
-      id: 'mood',
-      q: 'And <em>today</em>?',
-      hint: 'Same person, different day. This tilts the order, not the shelf.',
+         It replaces a mood question that asked what kind of day you were
+         having. That question scored, but barely, and it made the customer
+         arbitrate between four synonyms for "dressed up" in the middle of a
+         quiz about sunglasses. Nobody enjoyed it.
+
+         This one scores nothing at all. It costs one tap, it is the only
+         question with no right answer, and it earns its place by naming you:
+         the frame type at the end is persona x animal, so the Old Money
+         Mafia's panther and its swan walk away with different titles. */
+      id: 'spirit',
+      q: 'Your <em>spirit animal</em>. Be honest.',
+      hint: 'This changes nothing about the frames. It decides what we call you.',
       options: [
-        { v: 'sharp', l: 'Sharp',    s: 'Dressed. Expected somewhere good',        score: { cate: 3, rect: 2, luxe: 2 } },
-        { v: 'quiet', l: 'Quiet',    s: 'Nothing shouting. Nothing to apologise for', score: { luxe: 3, round: 2, vint: 2 } },
-        { v: 'loud',  l: 'Loud',     s: 'Out late and asking to be looked at',     score: { tech: 3, ovsz: 3, wrap: 2 } },
-        { v: 'easy',  l: 'Easy',     s: 'Errands, sun, nothing to prove to anyone', score: { summer: 3, riml: 2, oval: 2 } }
+        { v: 'panther',   l: 'Panther',   s: 'Silent, black, already behind you',   score: {} },
+        { v: 'swan',      l: 'Swan',      s: 'Serene on top. Paddling like hell',   score: {} },
+        { v: 'fox',       l: 'Fox',       s: 'Clever. Occasionally too clever',     score: {} },
+        { v: 'greyhound', l: 'Greyhound', s: 'Built for speed. Asleep by nine',     score: {} },
+        { v: 'crow',      l: 'Crow',      s: 'Hoards shiny things. No apology',     score: {} }
       ],
-      apply: function (a, v) { a.mood = v; }
+      apply: function (a, v) { a.spirit = v; }
+    },
+    {
+      /* THE ONE SHAPE THEY WILL NOT WEAR.
+
+         Every other question asks what someone wants, and people are vague
+         about that. They are never vague about what they hate. This asks for
+         one shape to keep out of the way, which is a cheap question to answer
+         and an unusually reliable signal.
+
+         It subtracts rather than excludes. Fourteen points is enough to push a
+         shape down the shelf and out of the ten in most fittings, but a frame
+         that is otherwise perfect for the face can still earn its way back,
+         and no shelf can be emptied by it.
+
+         None of the four vetoable shapes is a persona's shelf, and that is
+         deliberate. "Tiny lenses" was the obvious fifth and it had to go:
+         slim oval IS the Retired Supermodel's shelf, so picking her and then
+         vetoing it did nothing at all. An option that visibly fails to work
+         is worse than one fewer option. */
+      id: 'veto',
+      q: 'What is <em>unforgivable</em>?',
+      hint: 'One shape you will not be seen in. We will keep it out of your way.',
+      options: [
+        { v: 'riml',  l: 'Rimless anything',  s: 'Glasses should look like glasses', score: { riml: -14 } },
+        { v: 'round', l: 'Little round ones', s: 'You are not John Lennon',          score: { round: -14 } },
+        { v: 'wrap',  l: 'Wraparound shields', s: 'Not a cyclist. Never will be',    score: { wrap: -14 } },
+        { v: 'cate',  l: 'Cat eye',           s: 'Too much, every single time',      score: { cate: -14 } },
+        { v: 'none',  l: 'Nothing is',        s: 'Surprise me. I can take it',       score: {} }
+      ],
+      apply: function (a, v) { a.veto = v; }
     },
     {
       /* LENS TINT.
@@ -270,7 +302,7 @@
          data is still going in. */
       id: 'tint',
       q: 'How much are you <em>hiding</em>?',
-      hint: 'Only the frames we have a lens on record for will shift — the rest stay in the running.',
+      hint: 'Only frames with a lens on record will shift. The rest stay in the running.',
       when: function (a, opts) { return !!(opts && opts.askTint); },
       options: [
         { v: 'mild',   l: 'Mild',   s: 'You can still see my eyes',          score: { 'tint-mild': 8 } },
@@ -294,7 +326,7 @@
       /* Shown as a short numbered method rather than a paragraph. The question
          is only hard because nobody has ever been told how to answer it. */
       guide: [
-        'Hair back. Straight at a mirror, or the front camera held level — not above you.',
+        'Hair back. Straight at a mirror, or the front camera held level, never above you.',
         'Find the widest part. Forehead, cheekbones or jaw.',
         'Then decide whether the chin points or squares off.'
       ],
@@ -339,35 +371,41 @@
      together from two halves, because "THE RAINMAKER. Quiet money. Out late."
      reads like a template and "THE RAINMAKER" with its own line does not. */
   var ARCHETYPES = {
-    'oldmoney:sharp':    { n: 'THE CONSIGLIERE',   d: 'You do not raise your voice. You have never had to.' },
-    'oldmoney:quiet':    { n: 'THE TRUST',         d: 'Nothing you own announces itself. That is the announcement.' },
-    'oldmoney:loud':     { n: 'THE HEIR APPARENT', d: 'Old money, new habits. The gold is inherited; the hours are not.' },
-    'oldmoney:easy':     { n: 'THE LANDED GENTRY', d: 'Rich in a way that cannot be bothered. Nothing here is for you.' },
+    'oldmoney:panther':     { n: 'THE CONSIGLIERE',      d: 'You do not raise your voice. You have never once had to.' },
+    'oldmoney:swan':        { n: 'THE DOWAGER',          d: 'Composed down to the waterline. Below it, a campaign.' },
+    'oldmoney:fox':         { n: 'THE FIXER',            d: 'Every family has one. Nobody says the name out loud.' },
+    'oldmoney:greyhound':   { n: 'THE DILETTANTE',       d: 'Fast money, slow mornings. Both of them inherited.' },
+    'oldmoney:crow':        { n: 'THE COLLECTOR',        d: 'Gold, deeds, grudges. You have kept all three.' },
 
-    'anarchist:sharp':   { n: 'THE PREFECT',       d: 'Immaculate uniform, zero compliance. You pass every inspection.' },
-    'anarchist:quiet':   { n: 'THE SCHOLARSHIP',   d: 'Sharper than the room and far too polite to mention it.' },
-    'anarchist:loud':    { n: 'THE EXPULSION',     d: 'Y2K metal and a reputation. Both of them earned.' },
-    'anarchist:easy':    { n: 'THE TRUANT',        d: 'Somewhere you should not be, dressed better than everyone there.' },
+    'anarchist:panther':    { n: 'THE EXPULSION',        d: 'Y2K metal and a reputation. Both of them earned.' },
+    'anarchist:swan':       { n: 'THE PREFECT',          d: 'Immaculate uniform, zero compliance. You pass every inspection.' },
+    'anarchist:fox':        { n: 'THE SCHOLARSHIP',      d: 'Sharper than the room and far too polite to mention it.' },
+    'anarchist:greyhound':  { n: 'THE TRUANT',           d: 'Somewhere you should not be, dressed better than anyone there.' },
+    'anarchist:crow':       { n: 'THE ARCHIVIST',        d: 'You own things that were cool before you were born.' },
 
-    'supermodel:sharp':  { n: 'THE COMEBACK',      d: 'Thin frames, straight back. The industry calls; you let it ring.' },
-    'supermodel:quiet':  { n: 'THE OFF-DUTY',      d: 'No makeup, no effort, no notes. It is almost rude.' },
-    'supermodel:loud':   { n: 'THE RELAPSE',       d: 'Said one drink. Said it four hours ago. Still photographs well.' },
-    'supermodel:easy':   { n: 'THE EARLY RETIRE',  d: 'Peaked, left, and has never once looked back at it.' },
+    'supermodel:panther':   { n: 'THE COMEBACK',         d: 'Thin frames, straight back. The industry calls. You let it ring.' },
+    'supermodel:swan':      { n: 'THE OFF DUTY',         d: 'No makeup, no effort, no notes. It is almost rude.' },
+    'supermodel:fox':       { n: 'THE SMALL PRINT',      d: 'You read it once. You have not signed anything bad since.' },
+    'supermodel:greyhound': { n: 'THE EARLY RETIREMENT', d: 'Peaked, left, and has never once looked back at it.' },
+    'supermodel:crow':      { n: 'THE RELAPSE',          d: 'Said one drink. Said it four hours ago. Still photographs well.' },
 
-    'tyrant:sharp':      { n: 'THE ARCHITECT',     d: 'Chrome and a plan. Everyone else is working to your schedule.' },
-    'tyrant:quiet':      { n: 'THE OPERATOR',      d: 'You run the room from the edge of it, behind a shield.' },
-    'tyrant:loud':       { n: 'THE RINGLEADER',    d: 'Wraps, chrome, no daylight. You decide when it ends.' },
-    'tyrant:easy':       { n: 'THE DEFECTOR',      d: 'Dressed for the future, behaving like the weekend.' },
+    'tyrant:panther':       { n: 'THE OPERATOR',         d: 'You run the room from the edge of it, from behind a shield.' },
+    'tyrant:swan':          { n: 'THE ARCHITECT',        d: 'Chrome and a plan. Everyone is working to your schedule.' },
+    'tyrant:fox':           { n: 'THE DEFECTOR',         d: 'Dressed for the future, behaving like the weekend.' },
+    'tyrant:greyhound':     { n: 'THE COURIER',          d: 'Moves fast, says nothing, arrives before the rest of them.' },
+    'tyrant:crow':          { n: 'THE RINGLEADER',       d: 'Wraps, chrome, no daylight. You decide when it ends.' },
 
-    'eurosummer:sharp':  { n: 'THE SHIPPING MAGNATE', d: 'Linen pressed, light tint, somebody else driving the boat.' },
-    'eurosummer:quiet':  { n: 'THE SABBATICAL',    d: 'Gone for a while. Vague about when. Reachable by nobody.' },
-    'eurosummer:loud':   { n: 'THE AUGUST PROBLEM', d: 'The reason the terrace has a story about last summer.' },
-    'eurosummer:easy':   { n: 'THE LONG LUNCH',    d: 'Sat down at one. It is now dark. No regrets filed.' },
+    'eurosummer:panther':   { n: 'THE SHIPPING MAGNATE', d: 'Linen pressed, tint light, somebody else driving the boat.' },
+    'eurosummer:swan':      { n: 'THE SABBATICAL',       d: 'Gone a while. Vague about when. Reachable by nobody.' },
+    'eurosummer:fox':       { n: 'THE LONG LUNCH',       d: 'Sat down at one. It is now dark. No regrets have been filed.' },
+    'eurosummer:greyhound': { n: 'THE AUGUST PROBLEM',   d: 'The reason that terrace still has a story about last summer.' },
+    'eurosummer:crow':      { n: 'THE SOUVENIR',         d: 'Came back with a tan and something that was not yours.' },
 
-    'maximalist:sharp':  { n: 'THE SPECTACLE',     d: 'Enormous and immaculate. You dress for the room you are entering.' },
-    'maximalist:quiet':  { n: 'THE SLOW BURN',     d: 'Scale without noise. The frame is loud; nothing else is.' },
-    'maximalist:loud':   { n: 'THE HEADLINER',     d: 'Brightest thing in every photograph, entirely on purpose.' },
-    'maximalist:easy':   { n: 'THE NATURAL',       d: 'Oversized, unbothered. It looks thrown on because it was.' }
+    'maximalist:panther':   { n: 'THE SPECTACLE',        d: 'Enormous and immaculate. You dress for the room you are entering.' },
+    'maximalist:swan':      { n: 'THE SLOW BURN',        d: 'Scale without noise. The frame is loud. Nothing else is.' },
+    'maximalist:fox':       { n: 'THE PROVOCATION',      d: 'You wore it to see what would happen. Something did.' },
+    'maximalist:greyhound': { n: 'THE NATURAL',          d: 'Oversized, unbothered. It looks thrown on because it was.' },
+    'maximalist:crow':      { n: 'THE HEADLINER',        d: 'Brightest thing in every photograph, entirely on purpose.' }
   };
 
   var DEFAULT_ARCHETYPE = { n: 'THE PURIST', d: 'No taste declared, so we went on bone structure alone. Ruthless, but fair.' };
@@ -903,7 +941,7 @@
   }
 
   function archetypeFor(answers) {
-    return ARCHETYPES[answers.persona + ':' + answers.mood] || DEFAULT_ARCHETYPE;
+    return ARCHETYPES[answers.persona + ':' + answers.spirit] || DEFAULT_ARCHETYPE;
   }
 
   /* Which drawn frame best represents the recommendation so far. */
@@ -953,13 +991,13 @@
       eurosummer: ['sun-bleached', 'seaworthy'],
       maximalist: ['enormous', 'colour-forward']
     },
-    mood: { sharp: 'sharp', quiet: 'quiet', loud: 'loud', easy: 'unbothered' },
+    spirit: { panther: 'silent', swan: 'composed', fox: 'clever', greyhound: 'quick', crow: 'magpie' },
     size: { small: 'narrow fit', medium: 'true fit', large: 'wide fit' }
   };
 
   function traitsFor(a) {
     var out = (TRAIT_WORDS.persona[a.persona] || []).slice(0);
-    if (TRAIT_WORDS.mood[a.mood]) out.push(TRAIT_WORDS.mood[a.mood]);
+    if (TRAIT_WORDS.spirit[a.spirit]) out.push(TRAIT_WORDS.spirit[a.spirit]);
     if (TRAIT_WORDS.size[a.size]) out.push(TRAIT_WORDS.size[a.size]);
     if (a.face) out.push((FACE_LABEL[a.face] || a.face).toLowerCase());
     return out.slice(0, 5);
@@ -1190,14 +1228,18 @@
     for (i = 0; i < set.length * 2; i++) {
       this.el.strip.appendChild(this.shot(set[i % set.length], true));
     }
+    /* The track is anchored at left:50%, so a negative half-set offset puts a
+       frame in the middle of the container rather than at its faded edge. */
+    var centre = -(this.el.strip.scrollWidth / 4);
+    this.el.strip.style.transform = 'translate3d(' + centre + 'px,0,0)';
     if (this.reduced) return;
-    var self = this, x = 0, last = 0;
+    var self = this, x = centre, last = 0;
     var step = function (t) {
       if (!self.root.isConnected) return;
       if (last) {
         x -= (t - last) * 0.022;
         var half = self.el.strip.scrollWidth / 2;
-        if (half && -x >= half) x += half;
+        if (half && -x >= half + centre * -1) x += half;
         self.el.strip.style.transform = 'translate3d(' + x + 'px,0,0)';
       }
       last = t;
@@ -1324,7 +1366,14 @@
            not what it feels like to wear one. An image says the second thing in
            a glance. Per-aesthetic and optional, so an aesthetic without a board
            keeps its collage rather than showing a hole. */
-        var vibe = self.root.dataset['vibe' + opt.v.charAt(0).toUpperCase() + opt.v.slice(1)];
+        var Key = opt.v.charAt(0).toUpperCase() + opt.v.slice(1);
+        var w = self.root.dataset['vibeW' + Key];
+        var mm = self.root.dataset['vibeM' + Key];
+        var g = self.answers.gender;
+        /* "Not relevant" alternates down the grid rather than defaulting to
+           one side, so the cast reads as mixed instead of as an oversight. */
+        var want = g === 'men' ? mm : g === 'women' ? w : (i % 2 ? mm : w);
+        var vibe = want || w || mm;
         if (vibe) {
           var board = document.createElement('span');
           board.className = 'psq__tile psq__tile--vibe';
@@ -1593,7 +1642,7 @@
     };
 
     var digits = this.cleanPhone(this.el.phone && this.el.phone.value);
-    if (!digits) return fail('That doesn’t look like a complete number — check the digits and try again.');
+    if (!digits) return fail('That does not look like a complete number. Check the digits and try again.');
     if (this.el.consent && !this.el.consent.checked) {
       return fail('Please tick the box so we know it’s alright to message you.');
     }
@@ -1609,13 +1658,14 @@
       var results = (this.results || rank(this.products, this.answers,
           { hideOOS: this.hideOOS, useLearned: this.useLearned, results: this.count }))
         .slice(0, this.count).map(function (r) { return r.meta.alias; }).join(', ');
-      var body = 'Fitting Room result — ' +
+      var body = 'Fitting Room result. ' +
         'phone: ' + number +
         ' | face: ' + (this.answers.face || 'not given') +
         ' | size: ' + (this.answers.size || '-') +
         ' | styling: ' + (this.answers.gender || '-') +
         ' | aesthetic: ' + (this.answers.persona || '-') +
-        ' | mood: ' + (this.answers.mood || '-') +
+        ' | spirit: ' + (this.answers.spirit || '-') +
+        ' | vetoed: ' + (this.answers.veto || '-') +
         ' | matched: ' + results;
 
       var fd = new FormData();
@@ -1667,7 +1717,7 @@
     if (!top.length) {
       this.el.empty.hidden = false;
       this.el.empty.innerHTML = 'Nothing in stock is good enough for that combination right now.' +
-        (fb ? ' <a href="' + fb + '">See everything</a> \u2014 or do it again.' : '');
+        (fb ? ' <a href="' + fb + '">See everything</a>, or do it again.' : '');
     } else {
       this.el.empty.hidden = true;
     }
@@ -1705,7 +1755,7 @@
      That attribution is the whole learning loop. */
   Quiz.prototype.tag = function (url) {
     var a = this.answers;
-    var profile = [a.gender || 'any', a.face || 'na', a.size || 'na', a.persona || 'na', a.mood || 'na'].join('-');
+    var profile = [a.gender || 'any', a.face || 'na', a.size || 'na', a.persona || 'na', a.spirit || 'na'].join('-');
     var q = 'utm_source=fitting-room&utm_medium=quiz' +
             '&utm_campaign=' + encodeURIComponent(this.utmCampaign) +
             '&utm_content=' + encodeURIComponent(profile);
@@ -1819,7 +1869,7 @@
       this.el.grid.querySelectorAll('.psq__card-name, .card-product-title-h3'),
       function (n) { return n.textContent.trim(); }
     ).join(', ');
-    var text = 'My Project Shades fitting: ' + alias + ' — ' + names + ' — ' + location.href;
+    var text = 'My Project Shades fitting: ' + alias + '. ' + names + '. ' + location.href;
     var done = function () {
       var was = btn.textContent;
       btn.textContent = 'Copied';
