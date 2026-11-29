@@ -22,6 +22,12 @@ products = (ROOT / "preview" / "quiz-products.json").read_text()
 # Values the theme editor would supply. Mirrors the schema defaults, except
 # use_theme_cards: a file:// preview has no storefront to fetch cards from, so
 # it exercises the built-in fallback card instead.
+# The hero chosen in the theme editor, so the preview's first screen is the
+# storefront's first screen. Changing the hero on the theme means changing it
+# here too, which the flow test's fold check is the reason to bother with.
+HERO_URL = ("https://cdn.shopify.com/s/files/1/0572/3475/1628/files/"
+            "hf_20261129_145846_6d8e485f-2206-457e-9040-66fae81404a7.png?v=1795964735")
+
 SETTINGS = {
     "result_count": "10",
     "theatre": "true",
@@ -32,6 +38,7 @@ SETTINGS = {
     "card_section": "shades-quiz-card",
     "collect_phone": "false",
     "phone_required": "false",
+    "hero_focus": "34",
 }
 
 # The live theme's tokens, from config/settings_data.json of GokwikOnly.
@@ -110,7 +117,7 @@ def resolve(markup: str) -> str:
     # Settings with a stand-in value keep their body; settings that are blank by
     # default (an optional webhook, say) drop theirs, exactly as the storefront
     # would render them out of the box.
-    KEEP_IF_SET = {"fallback_collection"}
+    KEEP_IF_SET = {"fallback_collection", "hero"}
 
     def blank_guard(m):
         return m.group(2) if m.group(1) in KEEP_IF_SET else ""
@@ -123,9 +130,22 @@ def resolve(markup: str) -> str:
     markup = markup.replace("{{ s.fallback_collection.url }}",
                             "https://www.projectshades.com/collections/all")
 
+    # The hero is a real part of the first screen, so the preview renders it
+    # rather than dropping it: a hero that pushes "Begin" below the fold is a
+    # bug the flow test should be able to catch. image_url is a no-op here —
+    # the file is already a CDN URL at the width the storefront would ask for.
+    for f in ("s.hero | image_url: width: 1800", "s.hero | image_url: width: 1200",
+              "s.hero | image_url: width: 760"):
+        markup = markup.replace("{{ " + f + " }}", HERO_URL)
+    markup = markup.replace("{{ s.hero.width }}", "2688")
+    markup = markup.replace("{{ s.hero.height }}", "1152")
+
     # {{ s.key | default: 'value' }}, with any further filters (| escape and the
     # like) applied to the default and then discarded.
-    markup = re.sub(r"\{\{\s*s\.\w+\s*\|\s*default:\s*'([^']*)'\s*(?:\|[^}]*?)?\}\}",
+    # The path allows dots: {{ s.hero.alt | default: '' | escape }} is a
+    # setting's property, not a setting, and a \w+ path silently left it
+    # unresolved until the assertion at the end caught it.
+    markup = re.sub(r"\{\{\s*s\.[\w.]+\s*\|\s*default:\s*'([^']*)'\s*(?:\|[^}]*?)?\}\}",
                     lambda m: m.group(1), markup)
     markup = re.sub(r"\{\{\s*s\.(\w+)\s*\|\s*default:\s*(\d+)\s*\}\}",
                     lambda m: SETTINGS.get(m.group(1), m.group(2)), markup)

@@ -1,99 +1,88 @@
 # THE FITTING ROOM — every word, in order
 
-Current copy, exactly as it renders. Edit anything in this file and hand it
-back; I'll put it live. Nothing here changes the scoring — it's all wording.
+Current copy, exactly as it renders. Edit anything here and hand it back; I'll
+put it live. Nothing in this file changes the scoring — it's all wording.
 
-**Five questions are asked.** Two more exist and only appear conditionally:
-the tint question is switched off for the pilot, and the jawline question only
+**Five questions are asked.** Two more exist and only appear conditionally: the
+tint question is switched off for the pilot, and the jawline question only
 appears if someone skips face shape.
+
+The scoring behind each answer is shown in braces. `{}` means the answer is
+cosmetic and changes nothing.
 
 ---
 
-## 1 — Gender · `gender`
+## 1 — Who is this *for*? · `gender`
 *Three plain pills. Decides which range leads, and hard-excludes frames the
 shop filed under the other gender only.*
 
-> ### Who are we fitting?
-> Pick "doesn't matter" and the whole range is in play.
-
-| Option | Sub-line |
-| --- | --- |
-| Women's | The women's range |
-| Men's | The men's range |
-| Doesn't matter | Unisex — fit and taste decide it |
+| Option | Sub-line | Scores |
+| --- | --- | --- |
+| Her | The women's range leads | `women:6` |
+| Him | The men's range leads | `men:6` |
+| Not relevant | Taste decides. It usually does | — |
 
 ---
 
-## 2 — Aesthetic · `persona`
-*Five tiles, each carrying one of your editorial images. This is the big one:
-it picks the shelf the first four results come from.*
-
-> ### Which of these is *you*?
-> Go on the look, not the label. This decides the shelf the first four come from.
+## 2 — Pick your *villain*. · `persona`
+*Six tiles, each carrying a moodboard image, and a separate image for men and
+for women. This is the big one: it picks the shelf the first four results come
+from.*
 
 | Option | Sub-line | Shelf it pulls from |
 | --- | --- | --- |
-| Maximalist | Big frames, loud colour, seen from across the room | Oversized |
-| High Finance | Quiet money. The good acetate, the colours that never date | Daily Luxe |
-| Explorer | Holiday pairs — rimless, metal, built for glare and salt | Summer Is Coming |
-| After Dark | Futuristic wraps and chrome, for rooms with no daylight | Techno |
-| The Archive | 90s metal, tortoise, frames that already had a life | Vintage |
+| The Old Money Mafia | Gold legs, no logo. Nothing you own has a year | Daily Luxe |
+| The Private School Anarchist | Y2K metal, archive tortoise. Dressed well, behaving badly | Vintage |
+| The Retired Supermodel | Thin, low, 90s. Looks like you are not trying. You are | Oval |
+| The Techno Tyrant | Shields, chrome, wraps. Daylight is for other people | Techno |
+| The Euro Summer Enthusiast | Light tints and thin metal. Permanently one week from a boat | Summer Is Coming |
+| The Maximalist | Enormous, coloured, unmissable. Subtlety is a different shop | Oversized |
 
 ---
 
-## 3 — Face size · `size`
-*Three tiles with drawn faces at three widths. Hard gate: a frame with no size
-collection is never recommended.*
+## 3 — Your face. *Honestly*. · `size`
+*Three tiles with drawn faces at three widths. Hard gate: a frame in none of
+the three size collections is never recommended.*
 
-> ### Your face — honestly?
-> Across the cheekbones, not up and down. Pick the one you would call yourself.
+| Option | Sub-line | Scores |
+| --- | --- | --- |
+| Small | Narrow. Most frames wear you | `small:10 medium:2 large:-6` |
+| Medium | Standard issue. Most things land | `medium:10 small:2 large:2` |
+| Large | Broad. You need the width and you know it | `large:10 medium:2 small:-6` |
+
+---
+
+## 4 — Your *spirit animal*. Be honest. · `spirit`
+*Cosmetic. Scores nothing, filters nothing. It exists to set the tone and to
+pick the second half of the name you get at the end — persona × spirit is the
+thirty archetypes.*
 
 | Option | Sub-line |
 | --- | --- |
-| Small | Narrow across. Most frames swamp you. |
-| Medium | Standard. Most things sit right. |
-| Large | Broad across. You need the width. |
+| Panther | Silent, black, already behind you |
+| Swan | Serene on top. Paddling like hell |
+| Fox | Clever. Occasionally too clever |
+| Greyhound | Built for speed. Asleep by nine |
+| Crow | Hoards shiny things. No apology |
 
 ---
 
-## 4 — Mood · `mood`
-*Four plain pills, deliberately light scoring. Reorders within the shelf; never
-changes it. Also half of the frame-type name you get at the end.*
-
-> ### And today?
-> Same person, different day. This tilts the picks rather than changing the shelf.
-
-| Option | Sub-line |
-| --- | --- |
-| Sharp | Dressed, considered, somewhere good |
-| Quiet | Nothing shouting. Nothing to regret |
-| Loud | Out late, and happy to be looked at |
-| Easy | Errands, sun, nothing to prove |
-
----
-
-## 5 — Lens tint · `tint` — **OFF**
-*Built, scored, and switched off. Only 39 of 271 product descriptions mention
+## 5 — How much are you *hiding*? · `tint` — **OFF**
+*Built, scored, and switched off. Only 39 of 270 product descriptions mention
 tint and nothing else records it, so there is no data to answer against. Turn
 on with the "Ask about lens tint" setting once `custom.lens_tint` is populated.*
 
-> ### How dark do you like them?
-> Only the frames we have a lens on record for will shift — the rest stay in the running.
-
-| Option | Sub-line |
-| --- | --- |
-| Mild | You can still see my eyes |
-| Strong | Dark. I am hiding back here |
-| Either | Fit matters more than the lens |
+| Option | Sub-line | Scores |
+| --- | --- | --- |
+| Mild | You can still see my eyes | `tint-mild:8` |
+| Strong | Dark. I am hiding back here | `tint-strong:8` |
+| Either | Fit matters more than the lens | — |
 
 ---
 
-## 6 — Face shape · `face`
+## 6 — Last one. Which is *yours*? · `face`
 *Six tiles with drawn outlines. Asked last on purpose: it's the only question
 people hesitate over, and by now they've answered three easy ones.*
-
-> ### Last one — which of these is closest to your face?
-> Most people are between two. Go with the closer one.
 
 **Behind "How do I tell?" —**
 1. Hair back, straight on to a mirror — or the selfie camera, not held above you.
@@ -113,18 +102,15 @@ people hesitate over, and by now they've answered three easy ones.*
 
 ---
 
-## 7 — Jawline · `jaw` — only if face shape is skipped
+## 7 — Fine. Your *jaw*, then. · `jaw` — only if face shape is skipped
 *The second route. Infers the face shape from an easier question.*
 
-> ### Your jawline, honestly?
-> This tells us the same thing, from an easier angle.
-
-| Option | Infers |
-| --- | --- |
-| Soft and curved — No hard corners anywhere | Round |
-| Sharp and angular — A jaw you could set a ruler against | Square |
-| Narrow and pointed — Comes to a point at the chin | Heart |
-| Even, in proportion — Nothing especially wide or narrow | Oval |
+| Option | Sub-line | Infers |
+| --- | --- | --- |
+| Soft and curved | No hard corners anywhere | Round |
+| Sharp and angular | A jaw you could set a ruler against | Square |
+| Narrow and pointed | Comes to a point at the chin | Heart |
+| Even, in proportion | Nothing especially wide or narrow | Oval |
 
 ---
 
@@ -132,10 +118,10 @@ people hesitate over, and by now they've answered three easy ones.*
 
 ## Opening
 
+> *(the hero band — the lineup, cropped at 34%)*
+>
 > **THE FITTING ROOM**
-> ### Find the frames that *fit your face*.
-> Five questions, mostly spent looking at sunglasses. We read your face and what
-> you actually like — then pull the ten that match.
+> ### Five questions. Then we tell you *who you are*.
 >
 > FITTING FROM [N] FRAMES IN STOCK TODAY.
 >
@@ -146,22 +132,22 @@ people hesitate over, and by now they've answered three easy ones.*
 ## The reveal
 
 > ### Reading your *fit*…
-> Face, size, and the look you picked.
+> Face, size, and the villain you picked.
 
 …then the reel stops and it becomes:
 
-> ### Your frame type is
-> # THE CURATOR
-> *(one line describing the type)*
-> `archival`  `worn-in`  `quiet`  `narrow fit`  `oval`
+> ### You are
+> # THE CONSIGLIERE
+> *You do not raise your voice. You have never once had to.*
+> `luxe`  `silent`  `narrow fit`  `oval`
 > **Good match** / **Strong match**
 
-"Strong match" only appears when the answers actually agreed with each other —
-face given directly, aesthetic picked, size given. Otherwise "Good match".
+"Strong match" only appears when the answers agreed with each other — face
+given directly, villain picked, size given. Otherwise "Good match".
 
 ## The shelf
 
-> THE FOUR THAT FIT YOU BEST
+> THE FOUR THAT ARE YOURS
 > *(four cards)*
 > SAME FACE, DIFFERENT MOOD
 > *(six cards)*
@@ -169,22 +155,13 @@ face given directly, aesthetic picked, size given. Otherwise "Good match".
 > Take it again · Explore the full collection · Copy my result
 
 The second divider changes with the situation: "Next best on shape" when the
-shelf came up short, "One from each corner of the range" when no aesthetic was
+shelf came up short, "One from each corner of the range" when no villain was
 picked.
 
 ---
 
-# The twenty frame types
+# The thirty archetypes
 
-Persona × mood. These are the names people get at the end.
-
-| | Sharp | Quiet | Loud | Easy |
-| --- | --- | --- | --- | --- |
-| **Maximalist** | | | | |
-| **High Finance** | | | | |
-| **Explorer** | | | | |
-| **After Dark** | | | THE RINGLEADER | |
-| **The Archive** | THE CURATOR | | | |
-
-*(Ask me and I'll fill in all twenty — left mostly blank here so the question
-copy stays the focus.)*
+Villain × spirit animal. These are the names people get at the end — six
+villains, five animals, thirty names. `docs/fitting-room.md` lists them in
+full; `ARCHETYPES` in `assets/shades-quiz.js` is the source of truth.
