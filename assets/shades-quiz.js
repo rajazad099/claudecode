@@ -1188,7 +1188,7 @@
   /* The box survives a broken image on purpose. The reel lands by arithmetic
      — item n sits at n × pitch — so a box that removed itself when its photo
      404'd would shift every box after it and stop the reel on the wrong frame.
-     The image goes; the hole it leaves stays exactly 120px wide. */
+     The image goes; the hole it leaves stays exactly 150px wide. */
   Quiz.prototype.shot = function (p, box) {
     var span = document.createElement('span');
     if (box) span.className = 'psq__box';
@@ -1626,7 +1626,7 @@
 
     /* Fixed-width boxes, so where a frame sits is arithmetic rather than a
        measurement that depends on images having loaded. */
-    var W = 120, GAP = 40, pitch = W + GAP;
+    var W = 150, GAP = 36, pitch = W + GAP;
     var offset = function (n) { return -(n * pitch + W / 2); };
 
     this.el.reel.style.transform = 'translate3d(' + offset(0) + 'px,0,0)';

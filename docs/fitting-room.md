@@ -1,62 +1,117 @@
 # THE FITTING ROOM — frame finder quiz
 
-`PS-003 // PROJECT SHADES`
+`PS-004 // PROJECT SHADES // "PAPER"`
 
 Six questions, about a minute, and the customer walks out with frames chosen
-for their face rather than for the algorithm's convenience. A face silhouette
-and a pair of lenses are drawn in SVG; both morph as they answer. The face
-becomes their face shape. The lenses become the frame being recommended. At the
-end the drawn pair resolves into real products from the store.
+for their face rather than for the algorithm's convenience. One of those six
+is not a question at all — it is five cards you swipe through.
 
 <img src="../preview/quiz-question.jpg" width="520" alt="Question screen"> <img src="../preview/quiz-mobile.jpg" width="240" alt="Mobile">
 
 **No app, no subscription, no monthly fee.** One section, one stylesheet, one
 script. Nothing leaves the browser.
 
-## The theatre
+## The look: paper
 
-The questions run **full bleed on a dark stage**, edge to edge, with the drawing
-behind the type rather than boxed beside it. The result steps back out into the
-page, in daylight, on the theme's own product cards — ten products on a black
-stage read as a different website, and the cards are the thing the customer is
-actually meant to click.
+The first two versions of this quiz were drawn — an SVG face silhouette and a
+pair of SVG lenses that morphed as you answered — and the second ran them full
+bleed on a black stage under very large type.
 
-What that changed, concretely:
+Both were wrong, and wrong in the same way: they were arguing with the shop
+they were sitting in. projectshades.com is white. The wordmark is black on
+white. **And every product photograph in the catalogue is already a cut-out on
+white with nothing behind it.** The shop had a visual language; the quiz had
+brought its own.
 
-- **No boxes.** An answer is a line of type with a rule under it. The rule
-  sweeps left-to-right when the answer is live. The hit area is the full column,
-  which is a bigger target than the bordered button it replaced, not a smaller
-  one.
-- **No step counter.** A two-pixel rail across the top says the same thing
-  without asking anyone to read `02 / 05`.
-- **The question is the screen.** Set at `clamp(28px, 5.2vw, 56px)`; everything
-  else on the stage is an answer.
-- **Each question arrives from below** rather than cross-fading in place, with
-  the answers staggered behind it, so the quiz reads as moving forward through
-  something.
-- **The backdrop owns the right 42%** on wide screens and is hidden below
-  1000px, where there is no room for scenery beside the type.
+So the quiz now works the way the catalogue already works.
 
-It is a setting — **Full-bleed theatre** — so it can be turned off without
-touching code, and the quiz falls back inside the page's own margins.
+- **Paper white.** Nothing has a fill except cards. Shadow, not background, is
+  what lifts a thing off the page.
+- **The type is never the hero.** Questions are 19px, centred, with a grey
+  sub-line — not 56px and left-aligned. The frames are what you look at. One
+  italic serif word per heading is the only typographic flourish in the file.
+- **Everything you press is a pill.** Outlined to choose, solid black to
+  proceed. The theme's own buttons are square; this design is not, and that is
+  the one place it overrides the theme on purpose.
+- **The step counter is gone.** A 132px hairline fills green instead.
+- **Real frames, everywhere.** A slow reel of in-stock frames idles under the
+  opening line, and on wide screens six more drift in the white margins either
+  side of the column. All of it is built at runtime from the live product
+  index, so the room is furnished with stock that exists this morning.
 
-Nothing here introduces a colour. The stage is the theme's own foreground at
-full strength with its own background used as ink, which is why it still looks
-like Project Shades with the lights off.
+### Two details that took two passes to get right
 
-### The persona signatures
+Both only showed up against real photography, and neither is cosmetic.
 
-The aesthetic question used to show three product photographs per persona,
-fanned like a hand of cards. It looked like a contact sheet: fifteen tiny
-cut-outs, nearly all of them black, none legible at that size, and the
-aesthetic — which is the actual question — buried underneath them.
+**`cover`, not `contain`.** Every product shot is a *square* photo with the
+frame as a thin band across the middle. `object-fit: contain` therefore sized
+each one to the square's white padding: the frames came out at a third of their
+box and every card had a hole in the middle of it. A 1.9:1 box with `cover`
+crops the dead bands off the top and bottom and fills the width with the frame.
 
-Each persona now has a **drawn signature** that behaves the way the persona
-does. Maximalist pushes outward. High Finance holds three steady rules and
-barely moves, which is the point of it. Explorer runs a sun up over a horizon.
-After Dark strobes. The Archive drifts like a tape tracking. They animate only
-under the cursor, so the screen is still rather than a fairground, and they are
-inline SVG — sharp at any size, themed by inheritance, nothing to load.
+**The figure must not be transformed.** The collage tiles each sit at a degree
+or two of rotation. Putting that rotation on the `<figure>` made it a stacking
+context, which isolated the image's `mix-blend-mode: multiply` from the card
+behind it — so every shot's white plate painted as a visible white rectangle on
+the card. The tilt lives on the `<img>` now. The card is `#faf8f5` rather than
+white for a related reason: a clear or silver frame photographed on white
+vanished into a white card, and multiply renders each shot's own white plate as
+exactly that tint, so nothing shows a seam.
+
+## The deck
+
+The aesthetic used to be a list of five labelled options — Maximalist, High
+Finance, The Archive — each with a drawn mark beside it.
+
+Naming your own taste is a hard question. Most people cannot do it, the ones who
+can are often wrong about it, and anybody who does not recognise the word picks
+whichever label sounds least embarrassing. The answer that came back was a
+label, and labels are not what people buy.
+
+**Nothing is named any more.** Five cards come up, each a loose collage of four
+frames that are genuinely in stock from one aesthetic, and the only thing asked
+is whether you would wear it. That is a half-second judgement everybody can make
+accurately about a picture of sunglasses.
+
+Five of them also produce a *weighted* profile instead of one pick:
+
+| Verdict | What it does |
+| --- | --- |
+| The card you liked most | Names the shelf, scored exactly as the old question scored it |
+| Every other yes | Adds a third of that shelf's lead-trait weight |
+| Every no | Takes a sixth away |
+
+Deliberately small. It reorders frames *within* a shelf; it never overrules the
+shelf, and a clean sweep of noes cannot push a trait under the fit gate on its
+own. In testing, liking Explorer and High Finance alongside The Archive leaves
+the primary four untouched and pulls Sterling, Thalassa and Kingston up through
+the alternates — which is exactly the amount of influence it should have.
+
+Drag it, tap the two buttons, or use the arrow keys; the verdict badges read out
+the gesture as it is being made rather than after it lands. A shop too small or
+too sold-out to fill five cards falls back to the labelled question automatically.
+
+## The reveal
+
+A screen of its own now, rather than a line of text counting down.
+
+A countdown is a promise that something is being worked out. This shows the
+working: the reel spins through real frames, decelerates, and stops with the
+match in the middle — every frame in the blur is real, and the one it stops on
+is the one about to be sold. Underneath it: a named frame type, five trait words
+each in its own hue (the only colour in the design, spent in one place), and a
+confidence line that is honest — **"Strong match" only when the answers actually
+agreed with each other**, "Good match" otherwise.
+
+It is skippable on any tap or key, because a flourish you cannot skip stops
+being one the second time you see it, and users who ask for reduced motion never
+see it at all.
+
+One bug worth recording, because it would have been invisible until it mattered:
+a box in the reel used to remove itself when its photograph failed to load. The
+reel lands by arithmetic — item *n* sits at *n* × pitch — so a single 404 would
+have shifted every box after it and stopped the reel on the wrong frame. The
+image goes now; the 150px hole stays.
 
 ## It looks like the rest of the store, by construction
 
@@ -269,15 +324,16 @@ the right shape.
 
 The rule is contrast, not echo: you give a face the geometry it hasn't got.
 
-The five questions, in order: **who we're fitting**, **which persona**, **how
-frames currently sit**, **what mood today**, and **face shape** — plus a jawline
-question that only appears if the face-shape question is skipped.
+The five questions, in order: **who we're fitting**, **the deck** (five cards,
+swiped — see above), **how big your face is**, **what mood today**, and **face
+shape** — plus a jawline question that only appears if the face-shape question
+is skipped.
 
 **Face shape is deliberately last.** It is the only question people hesitate
 over — most cannot name their own face shape, which is why it is answered with
 six drawn outlines rather than words — and asking it second was asking for the
 hardest thing while the visitor had the least invested. Moved to the end, three
-easy questions are already answered and the stage is already moving before it
+easy questions are already answered and the quiz is already moving before it
 comes up, so the sunk cost runs the right way. It also pays off visually: the
 silhouette is abstract for the whole quiz and this is the step where it becomes
 *their* face, one question before the frames appear.
@@ -293,24 +349,11 @@ sentences. Its way out says what it actually does (*"I honestly can't tell — a
 me something else"*) instead of the generic skip, because there is a real second
 route behind it.
 
-### The reveal
+### Where the reveal went
 
-The last answer used to swap straight to a wall of ten products, which wasted
-the one question the quiz was built around. The result now arrives in three
-beats over about a second: the drawn frame **lowers onto the silhouette** that
-has been abstract the whole way — the gesture of a pair of glasses going on, at
-the one moment where that is literally what is happening — then the archetype
-name resolves, then the shelf comes in.
-
-The beats are staged against each other, not run together: the frame lands at
-620ms, the name is legible by 700ms, the first card starts moving at 780ms. It
-is **opacity and transform only**, so nothing reflows underneath it and the
-shelf's height never jumps.
-
-It is **skippable on any tap or key** — a beat you cannot skip stops being a
-flourish the second time you see it — and anyone who asks for reduced motion
-never sees it: the stylesheet collapses every duration and the JavaScript
-short-circuits the timer, so the whole result is simply present.
+It is its own screen now, described under **The reveal** above. The short
+version: the last answer no longer swaps straight to a wall of ten products,
+which wasted the one question the quiz was built around.
 
 Restoring a saved result skips it too. They have already seen it.
 
@@ -519,8 +562,8 @@ reads as a fitting.
 
 - **Skipping is handled.** "Not sure" on the face question asks about the
   jawline instead, which most people can answer, and infers the shape from it.
-- **The stage answers before you click.** Hovering or focusing an option
-  previews the consequence — the face morphs, the frame changes.
+- **The deck is three inputs, not one.** Drag, the two round buttons, or the
+  left and right arrow keys — all three land in the same place.
 - **Out of stock** frames are hidden by default and can be shown instead.
   Availability is scored, not assumed; plenty of active products sit at zero.
 - **The result is remembered** in `localStorage` — returning visitors are

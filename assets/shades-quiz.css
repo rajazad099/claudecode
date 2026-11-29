@@ -343,7 +343,11 @@
   max-width: 320px;
   height: 390px;
   border-radius: var(--psq-r-card);
-  background: #fff;
+  /* Not #fff. A clear or pale frame photographed on white vanished into a
+     white card. This is two percent of warm grey — enough for a silver frame
+     to read against, and multiply turns every shot's own white plate into
+     exactly this colour, so no photograph shows an edge. */
+  background: #faf8f5;
   box-shadow: var(--psq-lift-high);
   cursor: grab;
   touch-action: pan-y;
@@ -364,19 +368,30 @@
    photos reads as a search result and this has to read as a mood. */
 .psq__collage { position: absolute; inset: 0; }
 
+/* The figure must stay untransformed. A transform on it would make it a
+   stacking context, which isolates the image's mix-blend-mode from the card
+   behind it — and then every shot's white plate paints as a visible white
+   rectangle on the tinted card instead of multiplying into it. So the tilt
+   and the entrance both live on the image. */
 .psq__collage figure {
   position: absolute;
   margin: 0;
-  animation: psq-pop 0.5s var(--psq-ease) both;
-  animation-delay: calc(var(--n, 0) * 60ms);
 }
 
+/* `cover`, not `contain`, and deliberately. The shots are square with the
+   frame as a thin band across the middle, so `contain` sized everything to
+   the square's white padding: the frames came out at a third of the box and
+   the card had a hole in the middle. A 1.9:1 box with `cover` crops the dead
+   bands off the top and bottom and fills the width with the frame itself. */
 .psq__collage img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   mix-blend-mode: multiply;
+  transform: rotate(var(--rot, 0deg));
+  animation: psq-pop 0.5s var(--psq-ease) both;
+  animation-delay: calc(var(--n, 0) * 60ms);
 }
 
 @keyframes psq-pop {
@@ -384,10 +399,10 @@
   to   { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
 }
 
-.psq__collage figure:nth-child(1) { --rot: -4deg; top: 7%;  left: 6%;  width: 54%; height: 30%; }
-.psq__collage figure:nth-child(2) { --rot: 5deg;  top: 4%;  right: 5%; width: 36%; height: 22%; }
-.psq__collage figure:nth-child(3) { --rot: 2deg;  top: 42%; left: 10%; width: 44%; height: 26%; }
-.psq__collage figure:nth-child(4) { --rot: -6deg; bottom: 7%; right: 6%; width: 50%; height: 30%; }
+.psq__collage figure:nth-child(1) { --rot: -4deg; top: 7%;    left: 3%;  width: 60%; height: 26%; }
+.psq__collage figure:nth-child(2) { --rot: 5deg;  top: 3%;    right: 2%; width: 40%; height: 18%; }
+.psq__collage figure:nth-child(3) { --rot: 2deg;  top: 40%;   left: 7%;  width: 54%; height: 24%; }
+.psq__collage figure:nth-child(4) { --rot: -6deg; bottom: 6%; right: 3%; width: 56%; height: 25%; }
 
 /* The two verdict badges that bloom under your thumb as you drag. Opacity
    is driven inline from the drag distance, so they are a readout of the
@@ -543,8 +558,8 @@
   place-items: center;
 }
 
-.psq__strip-track .psq__box { width: 104px; height: 80px; }
-.psq__strip-track img { max-width: 100%; max-height: 100%; mix-blend-mode: multiply; }
+.psq__strip-track .psq__box { width: 118px; height: 62px; }
+.psq__strip-track img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
 
 .psq__stat {
   margin: 18px 0 0;
@@ -579,21 +594,21 @@
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 36px;
   will-change: transform;
 }
 
-/* 120px wide with a 40px gap — the pitch the reel's arithmetic assumes.
+/* 150px wide with a 36px gap — the pitch the reel's arithmetic assumes.
    Changing either number here means changing it in shades-quiz.js too. */
 .psq__reel-track .psq__box {
-  width: 120px;
-  height: 110px;
+  width: 150px;
+  height: 84px;
   transform: scale(0.74);
-  opacity: 0.38;
+  opacity: 0.45;
   transition: transform 0.5s var(--psq-ease), opacity 0.5s var(--psq-ease);
 }
 
-.psq__reel-track img { max-width: 100%; max-height: 100%; mix-blend-mode: multiply; }
+.psq__reel-track img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply; }
 
 /* Applied to the landed box once the spin finishes. */
 .psq__reel-track .psq__box.is-landed { transform: scale(1.2); opacity: 1; }
