@@ -153,6 +153,62 @@ reel lands by arithmetic — item *n* sits at *n* × pitch — so a single 404 w
 have shifted every box after it and stopped the reel on the wrong frame. The
 image goes now; the 150px hole stays.
 
+## Where it lives right now
+
+| | |
+| --- | --- |
+| **Live theme** | `PDP v2 + LensAdvizor button (Claude)` — **untouched**. The quiz is not on it. |
+| **Go-live candidate** | `Fitting Room LIVE candidate (Claude)` (160837566604), a duplicate of the live theme with the quiz installed. **Unpublished.** |
+| **Scratch preview** | `Fitting Room preview (do not publish)` (157330604172). A generation behind the live theme's chrome; kept for quick iteration. |
+| **Page** | `/pages/fitting-room`, template suffix `fitting-room`, published. |
+
+The page template holds the quiz **alone** — no `main-page` section — so there
+is no page title or body copy above it. The quiz is the page.
+
+Because the template is `page.fitting-room.json` and only the candidate theme
+has that file, the page falls back to the ordinary page template on the live
+theme and renders empty there. That is deliberate: the page exists and is
+reachable, but there is nothing to see until the candidate theme is published.
+
+**To go live:** publish `Fitting Room LIVE candidate (Claude)` from Online
+Store → Themes, then add `/pages/fitting-room` to the navigation. Nothing in
+this repository publishes a theme, and nothing should.
+
+Four files make up the install, and they are inert until a template references
+the section:
+
+```
+sections/shades-quiz.liquid        the section, its schema, the product index
+sections/shades-quiz-card.liquid   the Section Rendering API endpoint for cards
+assets/shades-quiz.css             the stylesheet
+assets/shades-quiz.js              the engine and the interface
+```
+
+### Checking an upload actually landed
+
+`themeFilesUpsert` returns an empty `upsertedThemeFiles` array even on success,
+and when its `body: { type: URL }` fetch races a freshly-pushed commit the
+write can be skipped while the file-checksum query still reports the expected
+value. Verify a deploy by comparing the local `md5sum` against the theme's
+`checksumMd5` **and its `size` and `updatedAt`** — a stale `updatedAt` is the
+tell. Shopify's `theme_bash` and `theme_screenshot` tools share a workspace
+snapshot taken when a theme is first touched, so neither is a reliable witness
+to a later upload.
+
+### Still open
+
+- **The monthly `quiz_rank` Routine has no Shopify connector.** It fires on the
+  1st and will report that it cannot reach the store rather than half-run.
+  Attach Shopify to it in the claude.ai Routines UI. Until the quiz has been
+  live for a month there is nothing for it to learn from anyway.
+- **The tint question is built and switched off** (`ask_tint`, default false).
+  Only 39 of 271 product descriptions mention lens tint and nothing else
+  records it, so there is no data to answer against. Turning it on without
+  populating `custom.lens_tint` would ask a question the engine cannot use.
+- **`preview/quiz-products.json` is a stale snapshot** (232 rows against 258
+  live). It only affects local testing and the sweep numbers quoted in this
+  document; the section builds its index live on every render.
+
 ## It looks like the rest of the store, by construction
 
 The quiz declares almost no colours, typefaces or spacing of its own. It reads
