@@ -349,6 +349,7 @@
                 sizes="100vw"
                 alt="{{ s.hero.alt | default: '' | escape }}"
                 width="{{ s.hero.width }}" height="{{ s.hero.height }}"
+                style="object-position: center {{ s.hero_focus | default: 10 }}%"
                 loading="eager" fetchpriority="high" decoding="async">
             </div>
           {%- endif -%}
@@ -819,6 +820,17 @@
       "id": "hero",
       "label": "Hero",
       "info": "Runs full bleed across the top of the opening screen. A wide editorial crop works best. Leave empty and the intro starts at the wordmark instead."
+    },
+    {
+      "type": "range",
+      "id": "hero_focus",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "label": "Hero focal point",
+      "default": 10,
+      "info": "How far down the photograph the band is cut. The band is wide and shallow, so this decides what survives the crop: 10% lands on the eyes of a head-and-shoulders frame, higher moves down the body."
     },
     {
       "type": "header",

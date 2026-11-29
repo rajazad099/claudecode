@@ -93,10 +93,11 @@
 /* ------------------------------------------------------------------ shell */
 
 .psq__inner {
+  --psq-pad-top: clamp(28px, 5vw, 64px);
   position: relative;
   max-width: 1280px;
   margin-inline: auto;
-  padding: clamp(28px, 5vw, 64px) 20px clamp(40px, 6vw, 88px);
+  padding: var(--psq-pad-top) 20px clamp(40px, 6vw, 88px);
 }
 
 /* The reading column. Narrow on purpose: this is a phone interaction and
@@ -524,9 +525,16 @@
   position: relative;
   width: 100vw;
   margin-inline: calc(50% - 50vw);
-  margin-bottom: clamp(22px, 4vw, 38px);
+  /* Cancels the section's own top padding. The hero is flush to the top of
+     the screen by design, so that padding was only pushing it — and with it
+     everything under it — down the page. */
+  margin-top: calc(0px - var(--psq-pad-top));
+  margin-bottom: clamp(20px, 3.4vw, 32px);
   aspect-ratio: 16 / 9;
-  max-height: 46vh;
+  /* Capped hard. At 21:8 on a 1280px screen the band came out 468px tall and
+     put "Begin" 252px below the fold on a 900px-high laptop, which is the one
+     thing an opening screen must never do. */
+  max-height: min(38vh, 300px);
   overflow: hidden;
   background: rgba(var(--psq-fg-rgb), 0.04);
 }
@@ -548,7 +556,8 @@
 }
 
 @media (min-width: 760px) {
-  .psq__hero { aspect-ratio: 21 / 8; max-height: 52vh; }
+  .psq__hero { aspect-ratio: 21 / 7; max-height: min(34vh, 330px); }
+  .psq__strip { height: 112px; margin-top: 20px; }
 }
 
 .psq__wordmark {
@@ -930,7 +939,7 @@
 @media (max-width: 560px) {
   /* 16px gutters, and the top padding comes off entirely: the chrome row
      already provides the breathing space the padding was duplicating. */
-  .psq__inner { padding: 10px 16px 40px; }
+  .psq__inner { --psq-pad-top: 10px; padding: var(--psq-pad-top) 16px 40px; }
   .psq__stack { min-height: 0; }
 
   .psq__chrome { height: 30px; margin-bottom: 8px; }
@@ -963,7 +972,7 @@
 /* Very small phones still in heavy use in India. Nothing moves except the
    numbers that would otherwise force a second line. */
 @media (max-width: 370px) {
-  .psq__inner { padding: 8px 13px 36px; }
+  .psq__inner { --psq-pad-top: 8px; padding: var(--psq-pad-top) 13px 36px; }
   .psq__opt { padding: 11px 14px; }
   .psq__opt-l { font-size: 14px; }
   .psq__opts.is-collaged .psq__opt-l { font-size: 12.5px; }
