@@ -1029,7 +1029,6 @@
 
       strip: q('[data-psq-strip-track]'),
       ambient: q('[data-psq-ambient]'),
-      stat: q('[data-psq-stat]'),
       resume: q('[data-psq-resume]'),
 
       reel: q('[data-psq-reel-track]'),
@@ -1053,7 +1052,6 @@
     };
 
     this.bind();
-    this.stat();
     this.furnish();
     this.offerResume();
   }
@@ -1124,21 +1122,6 @@
     });
   };
 
-  Quiz.prototype.stat = function () {
-    if (!this.el.stat) return;
-    var lines = Object.create(null), n = 0, i;
-    for (i = 0; i < this.products.length; i++) {
-      var p = this.products[i];
-      if (!p.a) continue;
-      var key = parseTitle(p.t).alias.toUpperCase();
-      if (lines[key]) continue;
-      lines[key] = true;
-      n++;
-    }
-    if (n < 2) return;
-    this.el.stat.textContent = this.el.stat.dataset.template.replace('[count]', n);
-    this.el.stat.hidden = false;
-  };
 
   /* ------------------------------------------------------- picking frames */
 

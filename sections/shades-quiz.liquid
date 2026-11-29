@@ -379,7 +379,6 @@
             Counted by JS from the same index the recommendations come out of,
             so it cannot drift away from the truth. Hidden until it is real.
           {%- endcomment -%}
-          <p class="psq__stat" data-psq-stat data-template="{{ s.intro_stat | default: '[count] frames in stock. Not all of them are for you.' | escape }}" hidden></p>
 
           <button type="button" class="psq__cta" data-psq-start>{{ s.start_label | default: 'Begin' }}</button>
           <p data-psq-resume hidden>
@@ -520,13 +519,6 @@
       "label": "Browse-everything link",
       "default": "See everything",
       "info": "Shown on the result next to Take it again. Needs a fallback collection set below."
-    },
-    {
-      "type": "text",
-      "id": "intro_stat",
-      "label": "Intro stat line",
-      "default": "[count] frames in stock. Not all of them are for you.",
-      "info": "[count] is replaced with the number of distinct frames currently in stock. Leave the placeholder in, or clear the field to hide the line."
     },
     {
       "type": "text",

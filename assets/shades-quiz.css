@@ -637,16 +637,6 @@
 .psq__strip-track .psq__box { width: 146px; height: 92px; }
 .psq__strip-track img { width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
 
-.psq__stat {
-  margin: 18px 0 0;
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--psq-faint);
-}
-
-.psq__stat[hidden] { display: none; }
-
 /* ----------------------------------------------------------------- reveal */
 
 /* THE REVEAL. The reel spins, slows, and stops with your frame in the
