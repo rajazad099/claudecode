@@ -401,24 +401,30 @@
 
 .psq__opt:last-child .psq__tile { height: 76px; }
 
+/* Placed with `top`, never with a percentage `margin-top`.
+   A percentage margin resolves against the containing block's WIDTH, not its
+   height — so the -22% that sat a frame nicely inside a 175px-wide tile became
+   -79px inside the 358px-wide tile the fifth option spans, and threw two of
+   its three frames clean out of the box. One frame showed where three should
+   have. `top` resolves against height, which is what was meant all along. */
 .psq__tile-cell {
   position: absolute;
-  top: 50%;
-  width: 46%;
-  height: 48%;
-  margin-top: -12%;
+  width: 48%;
+  height: 46%;
   animation: psq-pop 0.45s var(--psq-ease) both;
   animation-delay: calc(var(--i, 0) * 45ms + var(--n, 0) * 55ms + 150ms);
 }
 
-.psq__tile-cell:nth-child(1) { left: 2%;  --rot: -5deg; margin-top: -22%; }
-.psq__tile-cell:nth-child(2) { left: 28%; --rot: 3deg;  margin-top: -2%; }
-.psq__tile-cell:nth-child(3) { left: 54%; --rot: -2deg; margin-top: -20%; }
+.psq__tile-cell:nth-child(1) { left: 1%;  top: 5%;  --rot: -5deg; }
+.psq__tile-cell:nth-child(2) { left: 27%; top: 47%; --rot: 3deg; }
+.psq__tile-cell:nth-child(3) { left: 52%; top: 9%;  --rot: -2deg; }
 
-.psq__opt:last-child .psq__tile-cell { width: 26%; height: 54%; }
-.psq__opt:last-child .psq__tile-cell:nth-child(1) { left: 12%; }
-.psq__opt:last-child .psq__tile-cell:nth-child(2) { left: 37%; }
-.psq__opt:last-child .psq__tile-cell:nth-child(3) { left: 62%; }
+/* The fifth option spans both columns, so its frames are narrower and the
+   pile spreads out instead of stacking. */
+.psq__opt:last-child .psq__tile-cell { width: 24%; height: 56%; }
+.psq__opt:last-child .psq__tile-cell:nth-child(1) { left: 13%; top: 8%; }
+.psq__opt:last-child .psq__tile-cell:nth-child(2) { left: 38%; top: 32%; }
+.psq__opt:last-child .psq__tile-cell:nth-child(3) { left: 63%; top: 6%; }
 
 /* `cover`, not `contain`. Every shot is a square photo with the frame as a
    thin band across the middle, so `contain` sizes to the square's white

@@ -1128,14 +1128,14 @@
   /* One frame per line, in stock, best first. The deck, the strip, the reel
      and the drifting cut-outs all draw from this, so none of them can show a
      frame the shop cannot sell. */
-  Quiz.prototype.pool = function (trait, n) {
+  Quiz.prototype.pool = function (trait, n, taken) {
     var lines = linesOf(this.products);
     var seen = Object.create(null), out = [];
     for (var i = 0; i < this.products.length; i++) {
       var p = this.products[i];
       if (!p.a || !p.i) continue;
       var alias = parseTitle(p.t).alias.toUpperCase();
-      if (seen[alias]) continue;
+      if (seen[alias] || (taken && taken[alias])) continue;
       if (trait) {
         var t = read(p);
         if (!t[trait]) continue;
@@ -1290,6 +1290,7 @@
     this.el.options.className = 'psq__opts' +
       (q.figures === 'collage' ? ' is-collaged' : (q.figures || q.id === 'face' ? ' is-figured' : ''));
     this.el.options.setAttribute('aria-label', String(q.q).replace(/<[^>]+>/g, ''));
+    this.tileTaken = Object.create(null);
 
     q.options.forEach(function (opt, i) {
       var b = document.createElement('button');
@@ -1310,7 +1311,13 @@
         /* Three real frames off that aesthetic's own shelf. If the shop is too
            sold out to show any, the option still works — it just reads as a
            label, which is what it used to be. */
-        var shots = self.pool(opt.shelf, 3);
+        /* Nothing appears on two tiles. Several frames sit in more than one
+           aesthetic's collection — Metro Spider is both oversized and techno —
+           and seeing the same pair of sunglasses under two different labels
+           makes the labels look arbitrary, which is the opposite of what this
+           question is for. First shelf to claim a frame keeps it. */
+        var shots = self.pool(opt.shelf, 3, self.tileTaken);
+        shots.forEach(function (sp) { self.tileTaken[parseTitle(sp.t).alias.toUpperCase()] = true; });
         if (shots.length) {
           var col = document.createElement('span');
           col.className = 'psq__tile';
