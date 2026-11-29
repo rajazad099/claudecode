@@ -2,7 +2,7 @@
 
 `PS-004 // PROJECT SHADES // "PAPER"`
 
-Six questions, about a minute, and the customer walks out with frames chosen
+Five questions, about a minute, and the customer walks out with frames chosen
 for their face rather than for the algorithm's convenience. Five taps, one of
 them made by looking at frames rather than reading a label.
 
