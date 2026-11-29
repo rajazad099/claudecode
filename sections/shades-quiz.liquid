@@ -1,11 +1,11 @@
 {%- comment -%}
   PROJECT SHADES — THE FITTING ROOM
-  PS-003 // a frame-finder quiz that answers in the storefront's own voice.
+  PS-004 "PAPER" // a frame-finder quiz that answers in the storefront's own voice.
 
-  The customer answers five questions. A face silhouette and a pair of lenses,
-  drawn in SVG, morph as they answer — the face becomes their face shape, the
-  lenses become the frame being recommended. The results are the theme's own
-  product cards.
+  The customer answers five questions — one of them by looking at collages of
+  real stock rather than reading a label — and the result is named, revealed on
+  a reel of frames that stops on their match, and handed over as the theme's
+  own product cards.
 
   LOOKS LIKE THE REST OF THE SITE, BY CONSTRUCTION
   -----------------------------------------------
@@ -67,6 +67,35 @@
   assign c_sport = s.col_sport | default: collections['sports-sunglasses']
   assign c_sale  = s.col_sale  | default: collections['sale']
 
+  comment
+    DISCOVERY-ONLY POOLS.
+
+    Liquid hands back at most 50 products per collection in one pass, and the
+    nineteen trait collections above overlap heavily, so their union came to
+    232 of the shop's 285 live products. The 53 it missed were not a random
+    tail: they were the NEWEST stock, because a new product sorts last in a
+    best-selling or manual collection and falls off the end of the fifty. The
+    whole Autumn 2026 drop — Atlas, Prometheus, Orpheus, Iris — the entire
+    NOCTURNE collection, and all six Hecate colourways, a bestseller, were
+    invisible to a quiz whose job is to sell them.
+
+    These six add nothing to the trait map; they only widen the net. A product
+    reads its traits from its own `product.collections`, not from whichever
+    pool happened to find it, so a frame discovered here is scored exactly as
+    if it had come through `rectangular-sunglasses`.
+
+    They default to the collections that actually close the gap on this shop:
+    New Arrivals is sorted newest-first, so its fifty are the fifty newest
+    products, and NOCTURNE, Bestsellers and Slim Metal are small enough to be
+    read whole. Together they recover all forty of the missing frames.
+  endcomment
+  assign c_new   = s.col_new   | default: collections['new-arrivals']
+  assign c_drop1 = s.col_drop1 | default: collections['nocturne']
+  assign c_drop2 = s.col_drop2 | default: collections['autumn-2026']
+  assign c_best  = s.col_best  | default: collections['bestsellers']
+  assign c_slim  = s.col_slim  | default: collections['slim-metal-sunglasses']
+  assign c_extra = s.col_extra
+
   assign cap = s.per_collection | default: 50
 -%}
 
@@ -102,7 +131,7 @@
 [
 {%- assign seen = ',' -%}
 {%- assign n = 0 -%}
-{%- for pool in (1..19) -%}
+{%- for pool in (1..25) -%}
   {%- liquid
     case forloop.index
       when 1
@@ -143,6 +172,18 @@
         assign src = c_sport
       when 19
         assign src = c_sale
+      when 20
+        assign src = c_new
+      when 21
+        assign src = c_drop1
+      when 22
+        assign src = c_drop2
+      when 23
+        assign src = c_best
+      when 24
+        assign src = c_slim
+      when 25
+        assign src = c_extra
     endcase
   -%}
   {%- if src == blank -%}{%- continue -%}{%- endif -%}
@@ -743,6 +784,50 @@
       "type": "collection",
       "id": "col_sale",
       "label": "Markdowns"
+    },
+    {
+      "type": "header",
+      "content": "Extra collections to read from"
+    },
+    {
+      "type": "paragraph",
+      "content": "Liquid reads at most 50 products per collection, so the shape and size collections alone miss the newest stock. These add nothing to how a frame is scored \u2014 they only make sure it is seen. Point them at small or newest-first collections."
+    },
+    {
+      "type": "collection",
+      "id": "col_new",
+      "label": "Newest stock",
+      "info": "Defaults to New Arrivals, which is sorted newest-first."
+    },
+    {
+      "type": "collection",
+      "id": "col_drop1",
+      "label": "Current drop",
+      "info": "Defaults to NOCTURNE."
+    },
+    {
+      "type": "collection",
+      "id": "col_drop2",
+      "label": "Previous drop",
+      "info": "Defaults to Autumn 2026."
+    },
+    {
+      "type": "collection",
+      "id": "col_best",
+      "label": "Bestsellers",
+      "info": "Defaults to Bestsellers."
+    },
+    {
+      "type": "collection",
+      "id": "col_slim",
+      "label": "Anything else small",
+      "info": "Defaults to Slim Metal Sunglasses."
+    },
+    {
+      "type": "collection",
+      "id": "col_extra",
+      "label": "Spare",
+      "info": "Empty by default. Use it when a new collection is launched before this setting list is updated."
     },
     {
       "type": "header",
