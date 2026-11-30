@@ -1,0 +1,928 @@
+{%- comment -%}
+  PROJECT SHADES — THE FITTING ROOM
+  PS-004 "PAPER" // a frame-finder quiz that answers in the storefront's own voice.
+
+  The customer answers five questions — one of them by looking at collages of
+  real stock rather than reading a label — and the result is named, revealed on
+  a reel of frames that stops on their match, and handed over as the theme's
+  own product cards.
+
+  LOOKS LIKE THE REST OF THE SITE, BY CONSTRUCTION
+  -----------------------------------------------
+  This section declares no colours, typefaces or spacing of its own. Everything
+  is read from the theme's custom properties (see assets/shades-quiz.css), so
+  changing a colour or a font in the theme editor moves the quiz with it.
+
+  The recommendations are rendered by the theme's own `card-product` snippet,
+  fetched per product through the Section Rendering API (see
+  sections/shades-quiz-card.liquid). They are not a lookalike — they are the
+  same cards the collection pages use.
+
+  HOW IT KNOWS WHAT TO RECOMMEND
+  ------------------------------
+  The catalogue is essentially untagged, so nothing here reads tags. Traits
+  come from COLLECTION MEMBERSHIP via `product.collections`, and from nothing
+  else — not tags, not the product title. That means the quiz re-merchandises
+  itself: put a frame in `techno` and it starts being offered to people who
+  pick the techno aesthetic, and take it out and it stops.
+
+  The scoring table that consumes those traits lives in assets/shades-quiz.js.
+{%- endcomment -%}
+
+{{ 'shades-quiz.css' | asset_url | stylesheet_tag }}
+{%- comment -%} The stylesheets the theme's own product card depends on. {%- endcomment -%}
+{{ 'component-card.css' | asset_url | stylesheet_tag }}
+{{ 'component-price.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'shades-quiz.js' | asset_url }}" defer="defer"></script>
+
+{%- liquid
+  assign s = section.settings
+  assign uid = section.id
+
+  comment
+    Collection -> trait token. Each row falls back to the handle this store
+    already uses, so the section works with zero configuration.
+  endcomment
+  assign c_rect  = s.col_rect  | default: collections['rectangular-sunglasses']
+  assign c_oval  = s.col_oval  | default: collections['oval-sunglasses']
+  assign c_round = s.col_round | default: collections['round-sunglasses']
+  assign c_cate  = s.col_cate  | default: collections['cat-eye-glasses']
+  assign c_riml  = s.col_riml  | default: collections['rimless']
+  assign c_wrap  = s.col_wrap  | default: collections['wraparound-sunglasses']
+  assign c_ovsz  = s.col_ovsz  | default: collections['oversized-sunglasses']
+  assign c_geo   = s.col_geo   | default: collections['geometric']
+
+  assign c_men   = s.col_men   | default: collections['men']
+  assign c_women = s.col_women | default: collections['women']
+
+  assign c_small = s.col_small | default: collections['small-face-types']
+  assign c_med   = s.col_med   | default: collections['medium-face-type']
+  assign c_large = s.col_large | default: collections['large-face-types']
+
+  assign c_luxe   = s.col_luxe   | default: collections['luxe-collection']
+  assign c_summer = s.col_summer | default: collections['summer-is-coming']
+  assign c_tech   = s.col_tech   | default: collections['techno']
+  assign c_vint   = s.col_vint   | default: collections['vintage']
+
+  assign c_sport = s.col_sport | default: collections['sports-sunglasses']
+  assign c_sale  = s.col_sale  | default: collections['sale']
+
+  comment
+    DISCOVERY-ONLY POOLS.
+
+    Liquid hands back at most 50 products per collection in one pass, and the
+    nineteen trait collections above overlap heavily, so their union came to
+    232 of the shop's 285 live products. The 53 it missed were not a random
+    tail: they were the NEWEST stock, because a new product sorts last in a
+    best-selling or manual collection and falls off the end of the fifty. The
+    whole Autumn 2026 drop — Atlas, Prometheus, Orpheus, Iris — the entire
+    NOCTURNE collection, and all six Hecate colourways, a bestseller, were
+    invisible to a quiz whose job is to sell them.
+
+    These six add nothing to the trait map; they only widen the net. A product
+    reads its traits from its own `product.collections`, not from whichever
+    pool happened to find it, so a frame discovered here is scored exactly as
+    if it had come through `rectangular-sunglasses`.
+
+    They default to the collections that actually close the gap on this shop:
+    New Arrivals is sorted newest-first, so its fifty are the fifty newest
+    products, and NOCTURNE, Bestsellers and Slim Metal are small enough to be
+    read whole. Together they recover all forty of the missing frames.
+  endcomment
+  assign c_new   = s.col_new   | default: collections['new-arrivals']
+  assign c_drop1 = s.col_drop1 | default: collections['nocturne']
+  assign c_drop2 = s.col_drop2 | default: collections['autumn-2026']
+  assign c_best  = s.col_best  | default: collections['bestsellers']
+  assign c_slim  = s.col_slim  | default: collections['slim-metal-sunglasses']
+  assign c_extra = s.col_extra
+
+  assign cap = s.per_collection | default: 50
+-%}
+
+{%- comment -%}
+  Handle>token lookup, built as ",handle>token,handle>token," so a
+  `contains ',handle>'` probe is exact and can never match a handle that merely
+  shares a prefix with another.
+{%- endcomment -%}
+
+{%- capture lookup -%},
+{%- if c_rect != blank %}{{ c_rect.handle }}>rect,{% endif -%}
+{%- if c_oval != blank %}{{ c_oval.handle }}>oval,{% endif -%}
+{%- if c_round != blank %}{{ c_round.handle }}>round,{% endif -%}
+{%- if c_cate != blank %}{{ c_cate.handle }}>cate,{% endif -%}
+{%- if c_riml != blank %}{{ c_riml.handle }}>riml,{% endif -%}
+{%- if c_wrap != blank %}{{ c_wrap.handle }}>wrap,{% endif -%}
+{%- if c_ovsz != blank %}{{ c_ovsz.handle }}>ovsz,{% endif -%}
+{%- if c_geo != blank %}{{ c_geo.handle }}>geo,{% endif -%}
+{%- if c_men != blank %}{{ c_men.handle }}>men,{% endif -%}
+{%- if c_women != blank %}{{ c_women.handle }}>women,{% endif -%}
+{%- if c_small != blank %}{{ c_small.handle }}>small,{% endif -%}
+{%- if c_med != blank %}{{ c_med.handle }}>medium,{% endif -%}
+{%- if c_large != blank %}{{ c_large.handle }}>large,{% endif -%}
+{%- if c_luxe != blank %}{{ c_luxe.handle }}>luxe,{% endif -%}
+{%- if c_summer != blank %}{{ c_summer.handle }}>summer,{% endif -%}
+{%- if c_tech != blank %}{{ c_tech.handle }}>tech,{% endif -%}
+{%- if c_vint != blank %}{{ c_vint.handle }}>vint,{% endif -%}
+{%- if c_sport != blank %}{{ c_sport.handle }}>sport,{% endif -%}
+{%- if c_sale != blank %}{{ c_sale.handle }}>sale,{% endif -%}
+{%- endcapture -%}
+
+{%- capture products_json -%}
+[
+{%- assign seen = ',' -%}
+{%- assign n = 0 -%}
+{%- for pool in (1..25) -%}
+  {%- liquid
+    case forloop.index
+      when 1
+        assign src = c_rect
+      when 2
+        assign src = c_oval
+      when 3
+        assign src = c_round
+      when 4
+        assign src = c_cate
+      when 5
+        assign src = c_riml
+      when 6
+        assign src = c_wrap
+      when 7
+        assign src = c_ovsz
+      when 8
+        assign src = c_geo
+      when 9
+        assign src = c_men
+      when 10
+        assign src = c_women
+      when 11
+        assign src = c_small
+      when 12
+        assign src = c_med
+      when 13
+        assign src = c_large
+      when 14
+        assign src = c_luxe
+      when 15
+        assign src = c_summer
+      when 16
+        assign src = c_tech
+      when 17
+        assign src = c_vint
+      when 18
+        assign src = c_sport
+      when 19
+        assign src = c_sale
+      when 20
+        assign src = c_new
+      when 21
+        assign src = c_drop1
+      when 22
+        assign src = c_drop2
+      when 23
+        assign src = c_best
+      when 24
+        assign src = c_slim
+      when 25
+        assign src = c_extra
+    endcase
+  -%}
+  {%- if src == blank -%}{%- continue -%}{%- endif -%}
+  {%- for product in src.products limit: cap -%}
+    {%- assign key = product.handle | prepend: ',' | append: ',' -%}
+    {%- unless seen contains key -%}
+      {%- assign seen = seen | append: product.handle | append: ',' -%}
+      {%- comment -%}
+        The catalogue also holds jewellery, tees and lens add-ons, and they must
+        not reach a frame-fitting quiz. Two tiers on purpose: a title that says
+        "sunglasses" IS sunglasses and is never second-guessed, because the
+        exclusions are substring matches and a frame called Sterling or Ring
+        would otherwise be thrown away. Only the vaguer words — "glasses",
+        "frames" — get screened against the exclusion list.
+      {%- endcomment -%}
+      {%- assign tl = product.title | downcase -%}
+      {%- assign is_eyewear = false -%}
+      {%- if tl contains 'sunglass' or tl contains 'shades' or tl contains 'eyewear' -%}
+        {%- assign is_eyewear = true -%}
+      {%- elsif tl contains 'glasses' or tl contains 'frame' -%}
+        {%- assign is_eyewear = true -%}
+        {%- if tl contains 'lens' or tl contains 'necklace' or tl contains 'bracelet' or tl contains 'earclip' or tl contains 'earpiece' or tl contains 'earring' or tl contains 'ring' or tl contains 't-shirt' or tl contains 'chain' or tl contains 'pendant' -%}
+          {%- assign is_eyewear = false -%}
+        {%- endif -%}
+      {%- endif -%}
+      {%- if is_eyewear -%}
+        {%- if n > 0 %},{% endif -%}
+        {%- assign n = n | plus: 1 -%}
+        {%- comment -%}
+          Performance signals, all read live so nothing here goes stale:
+          stock depth (what the shop can safely push), and the review rating and
+          count from the review app's metafields (what customers actually said).
+        {%- endcomment -%}
+        {%- assign inv = 0 -%}
+        {%- for v in product.variants -%}
+          {%- if v.inventory_quantity > 0 -%}{%- assign inv = inv | plus: v.inventory_quantity -%}{%- endif -%}
+        {%- endfor -%}
+        {"h":{{ product.handle | json }},"t":{{ product.title | json }},"u":{{ product.url | json }},"p":{{ product.price }},"pf":{{ product.price | money | strip_html | json }},"a":{{ product.available }},"iv":{{ inv }},
+        {%- if product.metafields.reviews.rating != blank and product.metafields.reviews.rating.value.rating != blank -%}
+          "rt":{{ product.metafields.reviews.rating.value.rating }},
+        {%- endif -%}
+        {%- if product.metafields.reviews.rating_count != blank -%}
+          "rc":{{ product.metafields.reviews.rating_count }},
+        {%- endif -%}
+        {%- comment -%}
+          What the quiz has learned about this frame: a score written back from
+          Shopify's own analytics, counting the clicks and the orders the quiz
+          itself produced. Absent until the first refresh and absent for anything
+          new, which is the right starting point — an unproven frame should be
+          un-boosted, never penalised.
+        {%- endcomment -%}
+        {%- if product.metafields.custom.quiz_rank != blank -%}
+          "qr":{{ product.metafields.custom.quiz_rank | times: 1.0 }},
+        {%- endif -%}
+        {%- comment -%}
+          What the shop's own product copy says about this frame, read once and
+          written back to custom.quiz_data: which face shapes the description
+          says it suits, the frame width in millimetres where the copy states
+          it, and ninety days of units sold. Collections say which shelf a frame
+          belongs on; this says whether it will actually fit the person asking.
+        {%- endcomment -%}
+        {%- assign qd = product.metafields.custom.quiz_data.value -%}
+        {%- if qd != blank -%}
+          {%- if qd.faces != blank %}"fc":{{ qd.faces | json }},{% endif -%}
+          {%- if qd.width != blank %}"fw":{{ qd.width | times: 1 }},{% endif -%}
+          {%- if qd.sold != blank %}"sv":{{ qd.sold | times: 1 }},{% endif -%}
+        {%- endif -%}
+        {%- if product.metafields.custom.lens_tint != blank -%}
+          "tn":{{ product.metafields.custom.lens_tint | json }},
+        {%- endif -%}
+        {%- if product.compare_at_price > product.price %}"cp":{{ product.compare_at_price | money | strip_html | json }},{% endif -%}
+        {%- if product.featured_image -%}
+          "i":{{ product.featured_image | image_url: width: 700 | json }},"ia":{{ product.featured_image.alt | default: product.title | json }},
+        {%- endif -%}
+        "c":[
+        {%- assign tn = 0 -%}
+        {%- for coll in product.collections -%}
+          {%- assign probe = coll.handle | prepend: ',' | append: '>' -%}
+          {%- if lookup contains probe -%}
+            {%- assign tok = lookup | split: probe | last | split: ',' | first -%}
+            {%- if tn > 0 %},{% endif %}{{ tok | json }}
+            {%- assign tn = tn | plus: 1 -%}
+          {%- endif -%}
+        {%- endfor -%}
+        ]}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endfor -%}
+{%- endfor -%}
+]
+{%- endcapture -%}
+
+{%- comment -%}
+  The wrapper exists only to clip the full-bleed theatre. Shopify adds the
+  section's own class to a parent in the theme, but the standalone preview has
+  no such parent, so the quiz carries its own.
+{%- endcomment -%}
+<div class="psq__bleed-guard">
+<section
+  id="ShadesQuiz--{{ uid }}"
+  class="psq"
+  data-psq
+  data-uid="{{ uid }}"
+  data-results="{{ s.result_count | default: 10 }}"
+  data-hide-oos="{{ s.hide_sold_out }}"
+  data-persist="{{ s.remember_result }}"
+  data-theme-cards="{{ s.use_theme_cards }}"
+  data-use-learned="{{ s.use_learned_rank }}"
+  data-utm-campaign="{{ s.utm_campaign | default: 'fitting-room' }}"
+  data-ask-tint="{{ s.ask_tint }}"
+  data-collect-phone="{{ s.collect_phone }}"
+  data-phone-required="{{ s.phone_required }}"
+  data-dial-code="{{ s.dial_code | default: '+91' }}"
+  {% if s.lead_endpoint != blank %}data-lead-endpoint="{{ s.lead_endpoint }}"{% endif %}
+  data-card-section="{{ s.card_section | default: 'shades-quiz-card' }}"
+  {%- comment -%}
+    A vibe board per aesthetic. Where one is set it replaces that option's
+    collage of three product shots; where it is not, the collage stands. The
+    question is "which of these is you", and a mood answers that better than
+    three sunglasses do — but only if the image is good, so this stays a
+    choice rather than a hard swap.
+  {%- endcomment -%}
+  {%- comment -%}
+    Two images per character, one each way. Which one shows is decided by the
+    first question; "not relevant" alternates them down the grid so the cast
+    is mixed rather than arbitrarily all one or the other. Either side can be
+    left empty and the other stands in for it.
+  {%- endcomment -%}
+  {%- if s.vibe_w_oldmoney != blank %}data-vibe-w-oldmoney="{{ s.vibe_w_oldmoney | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_oldmoney != blank %}data-vibe-m-oldmoney="{{ s.vibe_m_oldmoney | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_anarchist != blank %}data-vibe-w-anarchist="{{ s.vibe_w_anarchist | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_anarchist != blank %}data-vibe-m-anarchist="{{ s.vibe_m_anarchist | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_supermodel != blank %}data-vibe-w-supermodel="{{ s.vibe_w_supermodel | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_supermodel != blank %}data-vibe-m-supermodel="{{ s.vibe_m_supermodel | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_tyrant != blank %}data-vibe-w-tyrant="{{ s.vibe_w_tyrant | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_tyrant != blank %}data-vibe-m-tyrant="{{ s.vibe_m_tyrant | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_eurosummer != blank %}data-vibe-w-eurosummer="{{ s.vibe_w_eurosummer | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_eurosummer != blank %}data-vibe-m-eurosummer="{{ s.vibe_m_eurosummer | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_w_maximalist != blank %}data-vibe-w-maximalist="{{ s.vibe_w_maximalist | image_url: width: 900 }}"{% endif %}
+  {%- if s.vibe_m_maximalist != blank %}data-vibe-m-maximalist="{{ s.vibe_m_maximalist | image_url: width: 900 }}"{% endif %}
+  {% if s.fallback_collection != blank %}data-fallback="{{ s.fallback_collection.url }}"{% endif %}
+>
+  <div class="psq__inner">
+
+    {%- comment -%}
+      Frames drifting in the white on either side of the column, desktop only.
+      Filled by JS from the live product index so the room is furnished with
+      stock that actually exists. Decorative: hidden from assistive tech.
+    {%- endcomment -%}
+    <div class="psq__ambient" data-psq-ambient aria-hidden="true"></div>
+
+    <div class="psq__stack">
+
+      {%- comment -%} One circular chip, native-app style, in place of a text Back link. {%- endcomment -%}
+      <div class="psq__chrome">
+        <button type="button" class="psq__chip" data-psq-back hidden aria-label="{{ 'Back' | escape }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="psq__screens" data-psq-screens>
+
+        {%- comment -%} ------------------------------------------- the opening {%- endcomment -%}
+        <article class="psq__screen psq__screen--intro is-active" data-screen="intro">
+          {%- comment -%}
+            The opening image. Full bleed, above everything, because the space
+            over the wordmark was empty and an eyewear house should lead with a
+            picture rather than with a line of grey type. Optional: without it
+            the intro closes up and starts at the wordmark as before.
+          {%- endcomment -%}
+          {%- if s.hero != blank -%}
+            <div class="psq__hero">
+              <img
+                src="{{ s.hero | image_url: width: 1800 }}"
+                srcset="{{ s.hero | image_url: width: 760 }} 760w, {{ s.hero | image_url: width: 1200 }} 1200w, {{ s.hero | image_url: width: 1800 }} 1800w"
+                sizes="100vw"
+                alt="{{ s.hero.alt | default: '' | escape }}"
+                width="{{ s.hero.width }}" height="{{ s.hero.height }}"
+                style="object-position: center {{ s.hero_focus | default: 34 }}%"
+                loading="eager" fetchpriority="high" decoding="async">
+            </div>
+          {%- endif -%}
+          <p class="psq__wordmark">{{ s.eyebrow | default: 'The fitting room' }}</p>
+          <h2 class="psq__intro-title">{{ s.heading | default: 'Five questions. Then we tell you <em>who you are</em>.' }}</h2>
+          <p class="psq__intro-body">{{ s.intro | default: 'A minute, mostly spent looking at sunglasses. We read your face, your size and your taste, then hand you ten frames and a name you did not ask for.' }}</p>
+
+          {%- comment -%} A slow reel of real frames, idling. The design's opening image. {%- endcomment -%}
+          <div class="psq__strip" data-psq-strip aria-hidden="true">
+            <div class="psq__strip-track" data-psq-strip-track></div>
+          </div>
+
+          {%- comment -%}
+            Counted by JS from the same index the recommendations come out of,
+            so it cannot drift away from the truth. Hidden until it is real.
+          {%- endcomment -%}
+
+          <button type="button" class="psq__cta" data-psq-start>{{ s.start_label | default: 'Begin' }}</button>
+          <p data-psq-resume hidden>
+            <button type="button" class="psq__text-link" data-psq-restore>{{ s.resume_label | default: 'Show me what I got last time' }}</button>
+          </p>
+        </article>
+
+        {%- comment -%} ------------------------------------- a written question {%- endcomment -%}
+        <article class="psq__screen psq__screen--question" data-screen="question" hidden>
+          <h2 class="psq__q" data-psq-question tabindex="-1"></h2>
+          <p class="psq__sub" data-psq-hint></p>
+          <div class="psq__thread" aria-hidden="true"><i data-psq-thread></i></div>
+
+          <ol class="psq__guide" data-psq-guide hidden></ol>
+          <button type="button" class="psq__guide-toggle" data-psq-guide-toggle hidden></button>
+
+          <div class="psq__opts" role="radiogroup" data-psq-options></div>
+          <p><button type="button" class="psq__text-link" data-psq-skip hidden></button></p>
+        </article>
+
+        {%- comment -%}
+          ----------------------------------------------------------- the reveal
+
+          The reel spins past, slows, and stops with the match in the middle.
+          Everything written underneath is held back until it has landed.
+        {%- endcomment -%}
+        {%- comment -%} ------------------------------------------- the lead ask {%- endcomment -%}
+        <article class="psq__screen psq__screen--lead" data-screen="lead" hidden>
+          <h2 class="psq__q">{{ s.lead_heading | default: 'Where do we <em>send it</em>?' }}</h2>
+          <p class="psq__sub">{{ s.lead_body | default: 'Your match on WhatsApp, so you still have it when you’re ready.' }}</p>
+
+          <div class="psq__field">
+            <span class="psq__dial">{{ s.dial_code | default: '+91' }}</span>
+            <input
+              class="psq__input"
+              type="tel"
+              inputmode="numeric"
+              autocomplete="tel-national"
+              data-psq-phone
+              placeholder="{{ s.lead_placeholder | default: '98765 43210' }}"
+              aria-label="{{ s.lead_heading | default: 'Your WhatsApp number' | strip_html | escape }}"
+            >
+          </div>
+
+          <label class="psq__consent">
+            <input type="checkbox" data-psq-consent>
+            <span>{{ s.lead_consent | default: 'Yes, send my match and occasional offers to this number on WhatsApp.' }}</span>
+          </label>
+
+          <p class="psq__error" data-psq-phone-error hidden></p>
+
+          <button type="button" class="psq__cta" data-psq-phone-send>{{ s.lead_cta | default: 'Show my match' }}</button>
+          <p><button type="button" class="psq__text-link" data-psq-phone-skip>{{ s.lead_skip | default: 'Skip. Just show me' }}</button></p>
+        </article>
+
+        {%- comment -%}
+          ------------------------------------------- the reveal AND the shelf
+
+          One screen, not two. The reel used to land on its own screen behind a
+          "See my ten" button, which asked the customer to request the thing
+          they had just answered five questions for. The reel now spins at the
+          top of the result itself and the ten arrive underneath it when it
+          stops — no click, nothing held back.
+        {%- endcomment -%}
+        <article class="psq__screen psq__screen--result" data-screen="result" hidden>
+          <h2 class="psq__q" data-psq-reveal-q tabindex="-1">{{ s.reveal_heading | default: 'Working out <em>who you are</em>…' }}</h2>
+          <p class="psq__sub" data-psq-reveal-sub>{{ s.reveal_body | default: 'Face, size, and the villain you picked.' }}</p>
+
+          <div class="psq__reel" data-psq-reel aria-hidden="true">
+            <div class="psq__reel-track" data-psq-reel-track></div>
+          </div>
+
+          <div class="psq__after-reel" data-psq-after-reel hidden>
+            <h3 class="psq__archetype" data-psq-archetype aria-live="polite"></h3>
+            <p class="psq__archetype-sub" data-psq-archetype-sub></p>
+            <ul class="psq__traits" data-psq-traits></ul>
+            <p><span class="psq__match" data-psq-match></span></p>
+          </div>
+
+          <div class="psq__shelf" data-psq-shelf hidden>
+            <p class="psq__divider" data-psq-divider-primary></p>
+            <div class="psq__grid" data-psq-grid></div>
+            <p class="psq__empty" data-psq-empty hidden></p>
+
+            <div class="psq__row">
+              <button type="button" class="psq__text-link" data-psq-retake>{{ s.retake_label | default: 'Do it again' }}</button>
+              {%- if s.fallback_collection != blank -%}
+                <a class="psq__text-link" href="{{ s.fallback_collection.url }}">{{ s.browse_label | default: 'See everything' }}</a>
+              {%- endif -%}
+              <button type="button" class="psq__text-link" data-psq-share>{{ s.share_label | default: 'Copy my verdict' }}</button>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="psq__intro-body">The fitting room needs JavaScript.{% if s.fallback_collection != blank %} You can <a href="{{ s.fallback_collection.url }}">browse every frame here</a> instead.{% endif %}</p>
+  </noscript>
+
+  <script type="application/json" data-psq-products>{{ products_json }}</script>
+</section>
+</div>
+
+{% schema %}
+{
+  "name": "Shades fitting quiz",
+  "tag": "section",
+  "class": "shades-quiz-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Copy"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The fitting room"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Five questions. Then we tell you <em>who you are</em>."
+    },
+    {
+      "type": "textarea",
+      "id": "intro",
+      "label": "Intro",
+      "default": "A minute, mostly spent looking at sunglasses. We read your face, your size and your taste, then hand you ten frames and a name you did not ask for."
+    },
+    {
+      "type": "text",
+      "id": "browse_label",
+      "label": "Browse-everything link",
+      "default": "See everything",
+      "info": "Shown on the result next to Take it again. Needs a fallback collection set below."
+    },
+    {
+      "type": "text",
+      "id": "start_label",
+      "label": "Start button",
+      "default": "Begin"
+    },
+    {
+      "type": "text",
+      "id": "result_eyebrow",
+      "label": "Result eyebrow",
+      "default": "Your fitting"
+    },
+    {
+      "type": "text",
+      "id": "retake_label",
+      "label": "Retake button",
+      "default": "Do it again"
+    },
+    {
+      "type": "text",
+      "id": "share_label",
+      "label": "Share button",
+      "default": "Copy my verdict"
+    },
+    {
+      "type": "text",
+      "id": "resume_label",
+      "label": "Resume link",
+      "default": "Show me what I got last time"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "reveal_heading",
+      "label": "Reveal heading",
+      "default": "Working out <em>who you are</em>\u2026",
+      "info": "Shown while the reel spins, before the frame type is named."
+    },
+    {
+      "type": "text",
+      "id": "reveal_body",
+      "label": "Reveal sub-line",
+      "default": "Face, size, and the villain you picked."
+    },
+    {
+      "type": "header",
+      "content": "WhatsApp capture"
+    },
+    {
+      "type": "checkbox",
+      "id": "collect_phone",
+      "label": "Ask for a WhatsApp number before the result",
+      "default": false,
+      "info": "Off for the pilot. The result is the thing the customer answered five questions for. A form in front of it costs completions. Turn on once the quiz has earned the ask."
+    },
+    {
+      "type": "checkbox",
+      "id": "phone_required",
+      "label": "Require it",
+      "default": false,
+      "info": "Off by default. Forcing it before anyone sees a result costs completions, and the number is worth more from someone who wanted to give it."
+    },
+    {
+      "type": "text",
+      "id": "dial_code",
+      "label": "Country code",
+      "default": "+91"
+    },
+    {
+      "type": "text",
+      "id": "lead_eyebrow",
+      "label": "Eyebrow",
+      "default": "Your fitting is ready"
+    },
+    {
+      "type": "text",
+      "id": "lead_heading",
+      "label": "Heading",
+      "default": "Where do we <em>send it</em>?"
+    },
+    {
+      "type": "textarea",
+      "id": "lead_body",
+      "label": "Body",
+      "default": "Drop your WhatsApp number and we’ll send your match, so you still have it when you’re ready to buy."
+    },
+    {
+      "type": "text",
+      "id": "lead_placeholder",
+      "label": "Placeholder",
+      "default": "98765 43210"
+    },
+    {
+      "type": "textarea",
+      "id": "lead_consent",
+      "label": "Consent line",
+      "default": "Yes, send my match and occasional offers to this number on WhatsApp.",
+      "info": "Shown beside a checkbox that must be ticked before the number is sent."
+    },
+    {
+      "type": "text",
+      "id": "lead_cta",
+      "label": "Submit button",
+      "default": "Show my match"
+    },
+    {
+      "type": "text",
+      "id": "lead_skip",
+      "label": "Skip link",
+      "default": "Skip. Just show me"
+    },
+    {
+      "type": "text",
+      "id": "lead_endpoint",
+      "label": "Where to send leads",
+      "info": "Blank posts to this store's own /contact form, which emails you the number and the fitting. Paste a webhook URL (Bitespeed, Zapier, Klaviyo) to send it there instead."
+    },
+    {
+      "type": "header",
+      "content": "Results"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_theme_cards",
+      "label": "Use the theme's own product cards",
+      "default": true,
+      "info": "Fetches the same card markup your collection pages use, so results match the rest of the store. Falls back to a simple built-in card if unavailable."
+    },
+    {
+      "type": "text",
+      "id": "card_section",
+      "label": "Card section name",
+      "default": "shades-quiz-card",
+      "info": "The companion section file, without the .liquid extension."
+    },
+    {
+      "type": "range",
+      "id": "result_count",
+      "min": 4,
+      "max": 16,
+      "step": 1,
+      "label": "Frames to recommend",
+      "default": 10
+    },
+    {
+      "type": "checkbox",
+      "id": "ask_tint",
+      "label": "Ask about lens tint",
+      "default": false,
+      "info": "Adds a mild/strong lens question. Only worth switching on once enough products carry a Lens tint value. A frame with none is never excluded by the answer, so until then the question changes almost nothing."
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_sold_out",
+      "label": "Hide sold-out frames",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "remember_result",
+      "label": "Remember the visitor's result",
+      "default": true,
+      "info": "Stored in the browser only. Nothing is sent anywhere."
+    },
+    {
+      "type": "range",
+      "id": "per_collection",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "label": "Frames read per collection",
+      "default": 50,
+      "info": "Liquid reads at most 50 products per collection in one pass, so 50 is the ceiling and the right value."
+    },
+    {
+      "type": "collection",
+      "id": "fallback_collection",
+      "label": "Fallback collection",
+      "info": "Linked when a fitting returns too few matches, and from the no-JavaScript message."
+    },
+    {
+      "type": "header",
+      "content": "Frame shape",
+      "info": "The eight shape collections. Leave blank to use the handles this store already uses."
+    },
+    {
+      "type": "collection",
+      "id": "col_rect",
+      "label": "Rectangular"
+    },
+    {
+      "type": "collection",
+      "id": "col_oval",
+      "label": "Oval"
+    },
+    {
+      "type": "collection",
+      "id": "col_round",
+      "label": "Round"
+    },
+    {
+      "type": "collection",
+      "id": "col_cate",
+      "label": "Cat-eye"
+    },
+    {
+      "type": "collection",
+      "id": "col_riml",
+      "label": "Rimless"
+    },
+    {
+      "type": "collection",
+      "id": "col_wrap",
+      "label": "Wraparound"
+    },
+    {
+      "type": "collection",
+      "id": "col_ovsz",
+      "label": "Oversized"
+    },
+    {
+      "type": "collection",
+      "id": "col_geo",
+      "label": "Geometric"
+    },
+    {
+      "type": "header",
+      "content": "Who it's for",
+      "info": "Used as a strong preference, never a hard filter. A frame in neither collection is still reachable."
+    },
+    {
+      "type": "collection",
+      "id": "col_men",
+      "label": "Men"
+    },
+    {
+      "type": "collection",
+      "id": "col_women",
+      "label": "Women"
+    },
+    {
+      "type": "header",
+      "content": "Face size"
+    },
+    {
+      "type": "collection",
+      "id": "col_small",
+      "label": "Small face types"
+    },
+    {
+      "type": "collection",
+      "id": "col_med",
+      "label": "Medium face type"
+    },
+    {
+      "type": "collection",
+      "id": "col_large",
+      "label": "Large face types"
+    },
+    {
+      "type": "header",
+      "content": "Aesthetic"
+    },
+    {
+      "type": "collection",
+      "id": "col_luxe",
+      "label": "Daily Luxe"
+    },
+    {
+      "type": "collection",
+      "id": "col_summer",
+      "label": "Summer is coming"
+    },
+    {
+      "type": "collection",
+      "id": "col_tech",
+      "label": "Techno"
+    },
+    {
+      "type": "collection",
+      "id": "col_vint",
+      "label": "Vintage"
+    },
+    {
+      "type": "header",
+      "content": "Use case and merchandising"
+    },
+    {
+      "type": "collection",
+      "id": "col_sport",
+      "label": "Polarised sports"
+    },
+    {
+      "type": "collection",
+      "id": "col_sale",
+      "label": "Markdowns"
+    },
+    {
+      "type": "header",
+      "content": "Opening image"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero",
+      "label": "Hero",
+      "info": "Runs full bleed across the top of the opening screen. A wide editorial crop works best. Leave empty and the intro starts at the wordmark instead."
+    },
+    {
+      "type": "range",
+      "id": "hero_focus",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "%",
+      "label": "Hero focal point",
+      "default": 34,
+      "info": "How far down the photograph the band is cut. The band is wide and shallow, so this decides what survives the crop: lower lands on the eyes of a head-and-shoulders frame, higher moves down the body. 35% keeps whole heads in a standing lineup."
+    },
+    {
+      "type": "header",
+      "content": "Vibe boards"
+    },
+    {
+      "type": "paragraph",
+      "content": "Two images per character, one each way, chosen by the answer to the first question. Leave one side empty and the other covers for it; leave both empty and that character falls back to a collage of three in-stock frames. A centred head-and-shoulders crop reads best, because the tile is a wide, shallow band."
+    },
+    { "type": "image_picker", "id": "vibe_w_oldmoney",   "label": "Old Money Mafia, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_oldmoney",   "label": "Old Money Mafia, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_anarchist",  "label": "Private School Anarchist, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_anarchist",  "label": "Private School Anarchist, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_supermodel", "label": "Retired Supermodel, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_supermodel", "label": "Retired Supermodel, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_tyrant",     "label": "Techno Tyrant, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_tyrant",     "label": "Techno Tyrant, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_eurosummer", "label": "Euro Summer Enthusiast, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_eurosummer", "label": "Euro Summer Enthusiast, men\u2019s" },
+    { "type": "image_picker", "id": "vibe_w_maximalist", "label": "The Maximalist, women\u2019s" },
+    { "type": "image_picker", "id": "vibe_m_maximalist", "label": "The Maximalist, men\u2019s" },
+    {
+      "type": "header",
+      "content": "Extra collections to read from"
+    },
+    {
+      "type": "paragraph",
+      "content": "Liquid reads at most 50 products per collection, so the shape and size collections alone miss the newest stock. These add nothing to how a frame is scored. They only make sure it is seen. Point them at small or newest-first collections."
+    },
+    {
+      "type": "collection",
+      "id": "col_new",
+      "label": "Newest stock",
+      "info": "Defaults to New Arrivals, which is sorted newest-first."
+    },
+    {
+      "type": "collection",
+      "id": "col_drop1",
+      "label": "Current drop",
+      "info": "Defaults to NOCTURNE."
+    },
+    {
+      "type": "collection",
+      "id": "col_drop2",
+      "label": "Previous drop",
+      "info": "Defaults to Autumn 2026."
+    },
+    {
+      "type": "collection",
+      "id": "col_best",
+      "label": "Bestsellers",
+      "info": "Defaults to Bestsellers."
+    },
+    {
+      "type": "collection",
+      "id": "col_slim",
+      "label": "Anything else small",
+      "info": "Defaults to Slim Metal Sunglasses."
+    },
+    {
+      "type": "collection",
+      "id": "col_extra",
+      "label": "Spare",
+      "info": "Empty by default. Use it when a new collection is launched before this setting list is updated."
+    },
+    {
+      "type": "header",
+      "content": "Learning",
+      "info": "Result links carry UTM tags, so Shopify attributes the clicks and orders the quiz produces. A periodic refresh writes that back to each product's custom.quiz_rank metafield, which the ranking reads."
+    },
+    {
+      "type": "checkbox",
+      "id": "use_learned_rank",
+      "label": "Use what the quiz has learned",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "utm_campaign",
+      "label": "UTM campaign",
+      "default": "fitting-room"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shades fitting quiz"
+    }
+  ]
+}
+{% endschema %}
