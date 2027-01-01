@@ -5,7 +5,7 @@
 
 | List | Where it shows | Rule |
 |---|---|---|
-| `related_products` + `related_products_display = only manual` | "You May Also Like" on the product page | Similar style (shape, frame type, face size), a **different model**: colourways are already covered by the swatches. One colourway per model, at least 60% of the viewed product's price. |
+| `related_products` + `related_products_display = only manual` | "You May Also Like" on the product page | Similar style (shape, frame type, face size), a **different model**: colourways are already covered by the swatches. One colourway per model, at least 60% of the viewed product's price (40% for products at ₹1,800+). Techno, wrap, oversized and geometric count as one "futurist" style family. Always at least 6: if fewer qualify, topped up with the best-selling in-stock models at a similar price. |
 | `complementary_products` | "Pair it with" (section currently switched off in the theme) and any app that reads complements | Models people actually bought together first, then closest style. Same price or cheaper (40–100%), Vault travel case last. |
 
 Every recommended model must have **at least 20 units in stock across its colourways and at least 30 days of cover**
@@ -25,6 +25,8 @@ down-weighted outside slim-metal styles (high returns).
    shape/style collections (rect, oval, round, over, wrap, rimless, techno, vintage, geo, cat, luxe,
    slim, aviator, sport), face sizes s/m/l, and `acc`/`jewel` for non-frames.
 2. Run `FROM sales SHOW net_items_sold GROUP BY product_id SINCE -30d UNTIL today` and save it as `vel30.txt` (`id units`).
+   Shortcut for steps 1–2: save the raw GraphQL product pages (id, title, totalInventory, price, collections) and the
+   ShopifyQL result as JSON, then run `build_inputs.py <workdir> <pages...> --vel <sales.json>`.
 3. Export the last 7 days of orders with line-item product IDs to `orders.jsonl`.
 4. Run `recs.py`. Spot-check `plan.txt` for the hero products, then write `batches/*` with `metafieldsSet`
    (2 aliased calls of 24 per request). Merge `changed.json` into `plan_live.json` and commit both state files.

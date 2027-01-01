@@ -27,6 +27,10 @@ MIN_STOCK = 20          # never recommend a model with thinner total stock than 
 MIN_COLOUR_STOCK = 10   # and never show a colourway with fewer units than this
 MIN_COVER_DAYS = 30     # or anything that will sell out inside a month without help
 N_RELATED, N_COMPLEMENT = 8, 4
+MIN_RELATED = 6         # "You may also like" is topped up to at least this many
+PREMIUM_PRICE = 1800    # at or above this price...
+PREMIUM_FLOOR = 0.4     # ...alternatives may cost down to 40% (else 60%) of the product viewed
+FUTURIST_FAMILY = {'techno', 'wrap', 'over', 'geo'}
 SHAPES = {'rect', 'oval', 'round', 'over', 'wrap', 'rimless', 'techno', 'vintage', 'geo', 'cat',
           'luxe', 'slim', 'aviator', 'sport'}
 NON_FRAMES = {'acc', 'jewel'}
@@ -103,8 +107,18 @@ def cop(a, b):
     return c / math.sqrt(mcount[a] * mcount[b]) if c else 0.0
 
 
+def _shape_tags(p):
+    # Futuristic styles (techno, wrap, oversized, geometric) are shopped as one family, so any of
+    # them also counts as the shared 'futurist' tag.
+    t = set(p['shape'])
+    if t & FUTURIST_FAMILY:
+        t.add('futurist')
+    return t
+
+
 def style(a, b):
-    s = len(a['shape'] & b['shape']) / max(len(a['shape'] | b['shape']), 1)
+    sa, sb = _shape_tags(a), _shape_tags(b)
+    s = len(sa & sb) / max(len(sa | sb), 1)
     return 0.8 * s + 0.2 * (1 if a['face'] & b['face'] else 0)
 
 
@@ -135,7 +149,8 @@ def rank(anchor, kind):
         st, cp = style(anchor, c), cop(anchor['model'], m) / copmax
         if kind == 'related':
             # Alternatives must not pull the shopper down to a much cheaper pair.
-            if st < 0.25 or c['price'] < 0.6 * anchor['price']:
+            floor = PREMIUM_FLOOR if anchor['price'] >= PREMIUM_PRICE else 0.6
+            if st < 0.25 or c['price'] < floor * anchor['price']:
                 continue
             score = 0.5 * st + 0.2 * price_fit(anchor, c) + 0.15 * cp + 0.15 * stock_push(c)
         else:
@@ -157,6 +172,14 @@ for pid, a in cat.items():
     if not a['frame'] or not a['shape']:
         continue
     rel = [i for _, i in rank(a, 'related')[:N_RELATED]]
+    if len(rel) < MIN_RELATED:
+        # Too few close matches (premium or niche styles): top up with the best-selling in-stock
+        # models at a similar price, so the section is never near-empty.
+        lo = (PREMIUM_FLOOR if a['price'] >= PREMIUM_PRICE else 0.6) * a['price']
+        taken = {cat[i]['model'] for i in rel} | {a['model']}
+        fill = sorted((c for m, c in rep.items() if m not in taken and lo <= c['price'] <= 1.6 * a['price']),
+                      key=lambda c: (-model_vel[c['model']], -c['inv']))
+        rel += [c['id'] for c in fill[:MIN_RELATED - len(rel)]]
     comp = [i for _, i in rank(a, 'complement')[:N_COMPLEMENT - 1]]
     if cat.get(CASE_ID, {}).get('eligible'):
         comp.append(CASE_ID)
